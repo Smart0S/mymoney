@@ -143,22 +143,43 @@ const payday = () => { // next payday after today
   const t = today(), days = (C.pd?.length ? C.pd : [1, 15]);
   for (const m of [mk(t), addM(mk(t), 1)]) for (const d of [...days].sort((a, b) => a - b)) { const x = m + '-' + p2(Math.min(d, dim(m))); if (x > t) return { date: x, left: Math.round((Date.parse(x) - Date.parse(t)) / 864e5) }; }
 };
+// What should still go to savings: the chosen share of this month's income, minus what was already moved there
+const share = () => C.sf ?? 10;
+const reserve = (m) => {
+  const sv = (id) => !!C.w?.[id]?.sv, L = TX.filter((x) => x.m === m);
+  const got = L.reduce((s, x) => x.k === 'in' && !sv(x.w) ? s + x.e : s, 0), put = L.reduce((s, x) => x.k === 'move' && sv(x.w) !== sv(x.to) ? s + (sv(x.to) ? x.e : -x.e) : s, 0);
+  return Math.max(0, r2(got * share() / 100 - Math.max(0, put)));
+};
+// The amount chosen to live on for a month, minus purchases so far. A month started halfway gets its share of days.
+const living = () => {
+  if (!(C.lv > 0)) return null;
+  const t = today(), m = mk(t), n = dim(m), from = C.v0 && mk(C.v0) === m ? +C.v0.slice(8) : 1;
+  return r2(C.lv * (n - from + 1) / n - TX.reduce((s, x) => x.k === 'out' && !x.r && x.m === m ? s + x.e : s, 0));
+};
+// What is free to put aside. extra = income about to be added
+const spare = (extra = 0) => {
+  const live = living(), t = today(), m = mk(t);
+  if (live === null) return reserve(m) + extra * share() / 100;
+  const pay = payday().date, keep = [m, addM(m, 1)].flatMap((x) => bills(x).filter((b) => !b.tx && (x === m || b.due <= pay))).reduce((s, b) => s + eur(b.a, b.c), 0);
+  return Math.max(0, r2(total(wallets()) + extra - keep - Math.max(0, live)));
+};
 const plan = () => {
-  const t = today(), m = mk(t), left = dim(m) - +t.slice(8) + 1, pay = payday(), avail = total(wallets());
+  const t = today(), m = mk(t), left = dim(m) - +t.slice(8) + 1, pay = payday(), hold = spare(), live = living(), avail = total(wallets()) - (live === null ? hold : 0);
   const due = [m, addM(m, 1)].flatMap(bills).filter((b) => !b.tx && b.due < pay.date).reduce((s, b) => s + eur(b.a, b.c), 0);
   const unpaid = bills(m).filter((b) => !b.tx).reduce((s, b) => s + eur(b.a, b.c), 0);
+  const month = live === null ? avail - unpaid : Math.min(avail - unpaid, live), own = TX.reduce((s, x) => x.k === 'out' && x.d === t && !x.r ? s + x.e : s, 0), perDay = live === null ? Infinity : (live + own) / left;
   const lim = limited();
-  if (!lim.length) { const now = TX.filter((x) => x.k === 'out' && x.d === t && !x.r).reduce((s, x) => s + x.e, 0); return { month: avail - unpaid, day: Math.max(0, (avail + now - due) / pay.left - now), rows: [], short: false }; }
+  if (!lim.length) { const now = TX.filter((x) => x.k === 'out' && x.d === t && !x.r).reduce((s, x) => s + x.e, 0); return { month, live, hold, unpaid, day: Math.max(0, Math.min((avail + now - due) / pay.left, perDay) - now), rows: [], short: false }; }
   const cats = lim.map((b) => { const now = TX.filter((x) => x.k === 'out' && x.d === t && x.b === b.id).reduce((s, x) => s + x.e, 0), all = spent(m, b.id); return { ...b, now, rest: b.l - all + now, over: all >= b.l }; });
   const plus = cats.reduce((s, c) => s + Math.max(0, c.rest), 0), minus = cats.reduce((s, c) => s + Math.max(0, -c.rest), 0);
   const scale = plus ? Math.max(0, plus - minus) / plus : 0, daily = cats.filter((c) => !c.nd);
   daily.forEach((c) => { c.day = Math.max(0, c.rest) * scale / left; });
-  const want = daily.reduce((s, c) => s + c.day, 0), nowAll = daily.reduce((s, c) => s + c.now, 0), can = Math.max(0, (avail + nowAll - due) / pay.left);
+  const want = daily.reduce((s, c) => s + c.day, 0), nowAll = daily.reduce((s, c) => s + c.now, 0), can = Math.max(0, Math.min((avail + nowAll - due) / pay.left, perDay - (own - nowAll)));
   const cut = want > can ? can / want : 1;
   daily.forEach((c) => { c.sum = Math.max(0, c.day * cut - c.now); });
   const pool = Math.max(0, want * cut - nowAll), rows = daily.reduce((s, c) => s + c.sum, 0), f = rows ? Math.min(1, pool / rows) : 0;
   daily.forEach((c) => { c.sum = Math.floor(c.sum * f + 1e-6); });
-  return { month: lim.reduce((s, b) => s + b.l - spent(m, b.id), 0), day: daily.reduce((s, c) => s + c.sum, 0), rows: daily, short: cut < .999 };
+  return { month, live, hold, unpaid, day: daily.reduce((s, c) => s + c.sum, 0), rows: daily, short: cut < .999 };
 };
 // Days in a row without purchases; regular payments do not break it. Counts finished days.
 const streak = () => {
@@ -189,16 +210,19 @@ V.today = () => {
   const t = today(), m = mk(t), p = plan(), pay = payday(), next = mName(addM(m, 1)) + ' 1', isPay = (C.pd || [1, 15]).some((d) => billDate({ d }, m) === t);
   const open = [...bills(m), ...bills(addM(m, 1))].filter((b) => !b.tx), late = open.filter((b) => b.due <= t), soon = late.length ? late : open.filter((b) => b.due === open[0].due);
   const prev = addM(m, -1), sum = +t.slice(8) <= 7 && TX.some((x) => x.m === prev && x.k === 'out');
+  const after = p.live !== null ? [p.hold >= 1 && money(Math.round(p.hold)) + ' can go to savings', p.unpaid >= 1 && money(Math.round(p.unpaid)) + ' is kept for payments'].filter(Boolean).join(', ') : p.hold >= 1 || p.unpaid >= 1 ? 'To live on, after ' + [p.hold >= 1 && money(Math.round(p.hold)) + ' for savings', p.unpaid >= 1 && money(Math.round(p.unpaid)) + ' for payments'].filter(Boolean).join(' and ') : '';
   const run = streak().now, rem = items(C.rm).filter((x) => x.f <= m && billDate(x, m) <= t && !docs['m-' + m]?.rd?.[x.id]), ripe = wishes().filter((w) => days(w.d, t) >= 7), old = TX.length && days(C.bk || C.v0 || t, t) >= 30;
   return `<header class="top"><h1 style="font-size:26px;line-height:32px;font-weight:600">${dName(t)}</h1><a href="#money">Settings</a></header>
   <section class="two"><div><div class="mute">Left for ${mName(m)}</div><div style="font-size:36px;line-height:44px;font-weight:500;letter-spacing:-1px" class="${p.month < 0 ? 'hot' : ''}">${money(Math.round(p.month))}</div></div>
-  <div><div class="mute">${isPay ? 'Payday' : 'Payday in'}</div><div style="font-size:36px;line-height:44px;font-weight:500;letter-spacing:-1px">${isPay ? 'Today' : pay.left + (pay.left === 1 ? ' day' : ' days')}</div></div></section>
+  <div><div class="mute">${isPay ? 'Payday' : 'Payday in'}</div><div style="font-size:36px;line-height:44px;font-weight:500;letter-spacing:-1px">${isPay ? 'Today' : pay.left + (pay.left === 1 ? ' day' : ' days')}</div></div>
+  ${after ? `<p class="mute" style="grid-column:1/-1">${after}</p>` : ''}</section>
   <section class="today"><h2 style="font-size:16px;line-height:22px;font-weight:500">You can spend today</h2><div class="n">${whole(p.day)}</div>
   ${p.rows.map((c) => `<div class="row"><span>${esc(c.n)}</span><span>${c.sum > 0 ? '<b>' + money(c.sum) + '</b>' : c.over ? 'Pause until ' + next : 'Done for today'}</span></div>`).join('')}
-  ${p.short ? '<p>Lowered so your money lasts until payday.</p>' : p.rows.length ? '' : '<p>Set budgets in Settings to split this by category.</p>'}</section>
+  ${p.short ? '<p>Lowered to fit what you can live on.</p>' : p.rows.length ? '' : '<p>Set budgets in Settings to split this by category.</p>'}</section>
   <nav>${rem.map((x) => `<div class="row"><span>${esc(x.n)}</span><button class="tick" role="checkbox" aria-checked="false" aria-label="${esc(x.n)} done" data-a="did" data-v="${x.id}"><i></i></button></div>`).join('')}
   ${ripe.map((w) => `<button class="row" data-a="decide" data-v="${w.id}"><span>Still need ${esc(w.n)}?</span><span class="link">Decide</span></button>`).join('')}
   ${old ? '<button class="row" data-a="backup"><span>Time to save a copy of your data</span><span class="link">Save</span></button>' : ''}${sum ? `<button class="row" data-a="month" data-v="${prev}"><span>${mName(prev)} summary is ready</span><span class="link">Open</span></button>` : ''}
+  ${p.live === null ? '<button class="row" data-a="living"><span>Choose how much to live on</span><span class="link">Set</span></button>' : ''}${p.hold >= 1 && savings().length ? `<button class="row" data-a="putaside"><span>Put ${money(Math.round(p.hold))} aside</span><span class="link">Move</span></button>` : ''}
   ${canSuggest() ? `<button class="row" data-a="suggest"><span>Set ${mName(m)} budgets from ${mName(prev)}</span><span class="link">Look</span></button>` : ''}
   <a class="row" href="#payments"><span style="color:#fff">${soon.length ? soon.length + (soon.length === 1 ? ' payment ' : ' payments ') + (late.length ? 'to make now' : 'on ' + dName(soon[0].due)) : items(C.r).length ? 'All payments are done' : 'Add your regular payments'}</span><span>Payments</span></a>
   <button class="row" data-a="month" data-v="${m}"><span>${money(Math.round(spent(m)))} spent this month${run >= 2 ? `<span class="mute" style="display:block;font-size:14px">${run} days in a row without purchases</span>` : ''}</span><span class="link">History</span></button>
@@ -263,7 +287,7 @@ V.money = () => {
   <section><div class="head"><h2>Saving for</h2><button class="link" data-a="goal">Add</button></div><div class="stack">${items(C.g).map((g) => { const w = C.w?.[g.w], got = w ? conv(bal({ id: g.w, ...w }), w.c, g.c) : 0; return `<button style="width:100%;min-height:44px" data-a="goal" data-v="${g.id}"><span style="display:flex;justify-content:space-between;gap:12px"><span>${esc(g.n)}</span><span><b>${money(got, g.c)}</b><span class="mute" style="font-size:14px;margin-left:8px">of ${money(g.t, g.c)}</span></span></span>${bar(got / g.t * 100, '#fff')}</button>`; }).join('') || '<p class="mute">Add a goal and see how close you are.</p>'}</div></section>
   <section><div class="head"><h2>Reminders</h2><button class="link" data-a="reminder">Add</button></div>${items(C.rm).map((x) => `<button class="row" data-a="reminder" data-v="${x.id}"><span>${esc(x.n)}</span><span class="mute">day ${x.d}</span></button>`).join('') || '<p class="mute">Write your own, and it shows on the first screen on the day you choose.</p>'}</section>
   <section><h2 style="margin-bottom:12px">Your data</h2><button class="row" data-a="backup"><span>Save a copy to a file<span class="mute" style="display:block;font-size:14px">${C.bk ? 'Last copy: ' + dName(C.bk) : 'Everything lives only on this phone'}</span></span><span class="link">Save</span></button><button class="row" data-a="restore"><span>Restore from a copy</span><span class="link">Choose</span></button></section>
-  <section><h2 style="margin-bottom:12px">Other settings</h2><button class="row" data-a="basics"><span>Paydays, saving share, rates</span><span class="link">Change</span></button><button class="row" data-a="clear"><span>Clear history, keep balances</span><span class="link">Clear</span></button><button class="row" data-a="reset"><span>Delete everything and set up again</span><span class="link">Start over</span></button></section>`;
+  <section><h2 style="margin-bottom:12px">Other settings</h2><button class="row" data-a="living"><span>Money to live on in a month</span><span class="link">${C.lv > 0 ? money(C.lv) : 'Set'}</span></button><button class="row" data-a="basics"><span>Paydays, saving share, rates</span><span class="link">Change</span></button><button class="row" data-a="clear"><span>Clear history, keep balances</span><span class="link">Clear</span></button><button class="row" data-a="reset"><span>Delete everything and set up again</span><span class="link">Start over</span></button></section>`;
 };
 const wishes = () => items(C.wi);
 V.wishes = () => {
@@ -359,7 +383,10 @@ const entry = (kind, old, pre) => {
       { k: 'w', l: out ? 'Pay from' : 'Goes to', t: 'sel', o: from, v: old?.w || (out ? lastFrom() : from[0][0]) },
       out ? { k: 'n', l: 'What you bought', t: 'text', ph: 'Groceries', v: old?.n ?? pre?.n, list: recent('out') } : { k: 'n', l: 'Where from', t: 'chips', o: [['Salary', 'Salary'], ['Job center', 'Job center'], ['Other income', 'Other']], v: old?.n || 'Salary' },
       { k: 'd', l: 'Date', t: 'date', v: old?.d || today() }],
-    watch: (v, u) => u.label('a', 'Amount, ' + SIGN[srcCur(v.w)]),
+    watch: (v, u) => {
+      const c = srcCur(v.w), put = !out && !old && v.a > 0 && !C.w[v.w]?.sv ? Math.min(v.a, r2(conv(spare(eur(v.a, c)) - (living() === null ? spare() : 0), 'EUR', c))) : 0;
+      u.label('a', 'Amount, ' + SIGN[c] + (put ? ' · save ' + money(put, c) + (living() === null ? ', live on ' + money(v.a - put, c) : '') : ''));
+    },
     save: (v) => {
       if (!(v.a > 0)) return NEED;
       if (!okDate(v.d)) return 'Choose a date that is not in the future.';
@@ -372,10 +399,10 @@ const entry = (kind, old, pre) => {
 };
 // Right after income: offer to put a share aside before spending it
 const saveFirst = (from, sum) => {
-  const p = C.sf ?? 10, to = savings();
-  if (!(p > 0) || !to.length || C.w[from]?.sv) return;
+  const p = share(), to = savings(), live = living() !== null, c = srcCur(from), put = live ? Math.min(sum, conv(spare(), 'EUR', c)) : r2(sum * p / 100);
+  if (!(put >= 1) || !to.length || C.w[from]?.sv) return;
   const best = to.find((w) => w.id === C.st) || to.find((w) => w.c === srcCur(from)) || to[0];
-  A.move(null, { a: r2(sum * p / 100), w: from, to: best.id, title: 'Save first?', note: p + '% of this income, before you spend it. Change the amount or skip.', ok: 'Put aside' });
+  A.move(null, { a: put, w: from, to: best.id, title: 'Save first?', note: (live ? 'What is left of this income after payments and the money you live on.' : p + '% of this income, before you spend it.') + ' If you skip, it still stays out of the amount you can live on.', ok: 'Put aside' });
 };
 const payCredit = (id) => {
   const k = { id, ...C.k[id] }, w = wallets(); if (!w.length) { toast('Add an account first, in Settings.'); return; }
@@ -499,6 +526,12 @@ const A = {
         cfg({ sb: m, b: Object.fromEntries(l.map((b) => [b.id, { l: v['b_' + b.id] || 0 }])) });
       }, del: () => cfg({ sb: m }), delText: 'Keep budgets as they are', delOnce: true });
   },
+  living: () => ask({ title: 'Money to live on', note: 'Food, transport, fun and everything else you buy in a month, without regular payments such as rent. The first screen then shows only this money, and the rest can go to savings.', fields: [{ k: 'lv', l: 'For a whole month, €', t: 'num', big: 1, v: C.lv || '' }],
+    save: (v) => { if (!(v.lv > 0)) return NEED; cfg({ lv: v.lv }); }, del: C.lv > 0 && (() => cfg({ lv: 0 })), delText: 'Remove this limit' }),
+  putaside: () => {
+    const h = spare(), last = TX.find((x) => x.k === 'in' && wallets().some((w) => w.id === x.w)), from = last?.w || wallets()[0].id, to = savings().find((w) => w.c === srcCur(from)) || savings()[0];
+    A.move(null, { a: conv(h, 'EUR', srcCur(from)), w: from, to: to.id, title: 'Put money aside', note: living() === null ? share() + '% of what you earned this month. You can change the share in Settings.' : 'What is left after payments and the money you live on.', ok: 'Put aside' });
+  },
   goal: (id) => {
     const g = id && C.g[id], w = accs(savings()); if (!w.length) { toast('Add savings first, then a goal.'); return; }
     ask({ title: g ? 'Change goal' : 'New goal', fields: [{ k: 'n', l: 'What for', t: 'text', ph: 'Vacation', v: g?.n }, { k: 't', l: 'How much you need', t: 'num', v: g?.t }, { k: 'c', l: 'Currency', t: 'sel', o: CUR, v: g?.c || 'EUR' }, { k: 'w', l: 'Kept in', t: 'sel', o: w, v: g?.w || w[0][0] }],
@@ -516,7 +549,7 @@ const A = {
         const a = srcCur(v.w), b = srcCur(v.to); putTx(newId(), { k: 'move', a: v.a, e: r2(eur(v.a, a)), w: v.w, to: v.to, ta: a === b ? v.a : v.ta > 0 ? v.ta : conv(v.a, a, b), d: today() });
       } });
   },
-  basics: () => ask({ title: 'Paydays, saving, rates', fields: [{ k: 'sf', l: 'Put aside from each income, % (0 to turn off)', t: 'num', v: C.sf ?? 10 }, { k: 'pd', l: 'Paydays, days of the month', t: 'text', v: (C.pd || [1, 15]).join(', ') }, { k: 'u', l: '₴ for 1 €', t: 'num', v: rate('UAH') }, { k: 's', l: '$ for 1 €', t: 'num', v: rate('USD') }],
+  basics: () => ask({ title: 'Paydays, saving, rates', fields: [{ k: 'sf', l: 'Put aside from each income, % (0 to turn off)', t: 'num', v: share() }, { k: 'pd', l: 'Paydays, days of the month', t: 'text', v: (C.pd || [1, 15]).join(', ') }, { k: 'u', l: '₴ for 1 €', t: 'num', v: rate('UAH') }, { k: 's', l: '$ for 1 €', t: 'num', v: rate('USD') }],
     save: (v) => { const pd = v.pd.split(/[^\d]+/).filter(Boolean).map(Number); if (!pd.length || pd.some((d) => d < 1 || d > 31)) return 'Enter days from 1 to 31, such as 1, 15.'; if (!(v.u > 0 && v.s > 0)) return 'Rates must be above zero.'; if (v.sf === null || v.sf < 0 || v.sf > 100) return 'The share must be from 0 to 100.'; cfg({ sf: v.sf, pd: [...new Set(pd)], rt: { UAH: v.u, USD: v.s } }); } }),
   clear: () => ask({ title: 'Clear history?', note: 'All expenses, income and ticks will be deleted for good. Balances, credits, budgets and regular payments stay as they are now.', delText: 'Clear history',
     del: () => {
