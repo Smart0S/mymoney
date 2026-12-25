@@ -42,9 +42,9 @@ a,.link{color:var(--tint);text-decoration:none}
 .foot{margin-top:auto}.top .ico,.ico{display:inline-grid;place-items:center;width:44px;height:44px;color:#fff}
 .hero{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:28px;text-align:center}.hero b{font-weight:500;letter-spacing:-.045em;line-height:1;white-space:nowrap}
 .hero .day{padding:12px 26px;border-radius:32px;background:#231a3a;color:var(--tint);font-size:34px}
-.dock{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:22px;margin:auto auto 0;padding:10px;border:1px solid #2e2e33;border-radius:46px;background:rgb(18 17 22/.94)}
-.dock>*{position:relative;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;color:#fff}.dock .in{background:#231a3a;color:var(--tint)}.dock .out{background:var(--tint);color:var(--deep)}
-.badge{position:absolute;top:4px;right:4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--hot);color:#1c0d05;font-size:13px;line-height:22px;font-weight:600;text-align:center}.stack{display:flex;flex-direction:column;gap:12px}
+.dock{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-around;margin:auto -24px calc(-20px - env(safe-area-inset-bottom));padding:34px 28px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000 34px)}
+.dock>*{position:relative;display:grid;place-items:center;width:72px;height:72px;color:#fff}.dock .menu{border-radius:50%;background:#6a4cc0;border:1.5px solid #a78be6}
+.badge{position:absolute;top:-2px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--hot);color:#1c0d05;font-size:13px;line-height:22px;font-weight:600;text-align:center}.stack{display:flex;flex-direction:column;gap:12px}
 .today{background:var(--tint);color:var(--deep);border-radius:28px;padding:22px 22px 10px}.today .n{font-size:80px;line-height:84px;font-weight:500;letter-spacing:-.04em;margin:4px 0 14px}
 .today .row{min-height:48px;border-color:#a183e0}.today p{padding-bottom:12px;font-size:15px}
 .tick{flex:none;width:52px;height:56px;margin-right:-8px;display:grid;place-items:center}
@@ -255,9 +255,9 @@ V.today = () => {
   ${o.end < 0 ? `<p class="hot" style="font-size:15px">${money(Math.round(-o.end))} short without new income</p>` : ''}</section>`
   : `<section class="today stack" style="padding-bottom:22px"><h2>How much do you want to live on in a month?</h2><p style="padding:0">Food, transport, fun. Without rent and other regular payments.</p><button class="btn" style="background:#000;color:#fff" data-a="living">Set the amount</button></section>`}
   ${last.length ? `<section>${last.map((x) => `<button class="row" style="min-height:62px" data-a="tx" data-v="${x.m}/${x.id}"><span>${esc(txName(x))}<span class="mute" style="display:block;font-size:14px">${esc(when(x.d))}</span></span><b style="${x.k === 'in' ? 'color:var(--tint)' : ''}">${x.k === 'in' ? '+' : x.k === 'move' ? '' : '−'}${money(x.a, srcCur(x.w))}</b></button>`).join('')}</section>` : ''}
-  <nav class="dock"><button class="in" data-a="income" aria-label="Add income">${icon('plus', 30, 2.2)}</button>
-  <a href="#overview" aria-label="All money and payments${n ? ', ' + plural(n, 'thing') + ' to do' : ''}">${icon('more', 28, 2)}${n ? `<span class="badge">${n}</span>` : ''}</a>
-  <button class="out" data-a="expense" aria-label="Add expense">${icon('minus', 30, 2.2)}</button></nav>`;
+  <nav class="dock"><button data-a="income" aria-label="Add income">${icon('plus', 42, 1.8)}</button>
+  <a class="menu" href="#overview" aria-label="All money and payments${n ? ', ' + plural(n, 'thing') + ' to do' : ''}">${icon('more', 28, 2)}${n ? `<span class="badge">${n}</span>` : ''}</a>
+  <button data-a="expense" aria-label="Add expense">${icon('minus', 42, 1.8)}</button></nav>`;
 };
 V.overview = () => {
   const { t, m, prev, late, soon, rem, ripe, old, sum } = todo(), o = outlook(), hold = spare(), pay = payday(), isPay = (C.pd || [1, 15]).some((d) => billDate({ d }, m) === t), run = streak().now;
