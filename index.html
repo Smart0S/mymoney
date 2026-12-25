@@ -151,10 +151,11 @@ const reserve = (m) => {
   return Math.max(0, r2(got * share() / 100 - Math.max(0, put)));
 };
 // The amount chosen to live on for a month, minus purchases so far. A month started halfway gets its share of days.
+const monthly = () => C.lv > 0 ? C.lv : limited().reduce((s, b) => s + b.l, 0);
 const living = () => {
-  if (!(C.lv > 0)) return null;
+  const lv = monthly(); if (!(lv > 0)) return null;
   const t = today(), m = mk(t), n = dim(m), from = C.v0 && mk(C.v0) === m ? +C.v0.slice(8) : 1;
-  return r2(C.lv * (n - from + 1) / n - TX.reduce((s, x) => x.k === 'out' && !x.r && x.m === m ? s + x.e : s, 0));
+  return r2(lv * (n - from + 1) / n - TX.reduce((s, x) => x.k === 'out' && !x.r && x.m === m ? s + x.e : s, 0));
 };
 // What is free to put aside. extra = income about to be added
 const spare = (extra = 0) => {
@@ -163,23 +164,21 @@ const spare = (extra = 0) => {
   const pay = payday().date, keep = [m, addM(m, 1)].flatMap((x) => bills(x).filter((b) => !b.tx && (x === m || b.due <= pay))).reduce((s, b) => s + eur(b.a, b.c), 0);
   return Math.max(0, r2(total(wallets()) + extra - keep - Math.max(0, live)));
 };
+// The month's budget and today's share of it. Balances, payments and savings do not change it.
 const plan = () => {
-  const t = today(), m = mk(t), left = dim(m) - +t.slice(8) + 1, pay = payday(), hold = spare(), live = living(), avail = total(wallets()) - (live === null ? hold : 0);
-  const due = [m, addM(m, 1)].flatMap(bills).filter((b) => !b.tx && b.due < pay.date).reduce((s, b) => s + eur(b.a, b.c), 0);
-  const unpaid = bills(m).filter((b) => !b.tx).reduce((s, b) => s + eur(b.a, b.c), 0);
-  const month = live === null ? avail - unpaid : Math.min(avail - unpaid, live), own = TX.reduce((s, x) => x.k === 'out' && x.d === t && !x.r ? s + x.e : s, 0), perDay = live === null ? Infinity : (live + own) / left;
-  const lim = limited();
-  if (!lim.length) { const now = TX.filter((x) => x.k === 'out' && x.d === t && !x.r).reduce((s, x) => s + x.e, 0); return { month, live, hold, unpaid, day: Math.max(0, Math.min((avail + now - due) / pay.left, perDay) - now), rows: [], short: false }; }
-  const cats = lim.map((b) => { const now = TX.filter((x) => x.k === 'out' && x.d === t && x.b === b.id).reduce((s, x) => s + x.e, 0), all = spent(m, b.id); return { ...b, now, rest: b.l - all + now, over: all >= b.l }; });
-  const plus = cats.reduce((s, c) => s + Math.max(0, c.rest), 0), minus = cats.reduce((s, c) => s + Math.max(0, -c.rest), 0);
-  const scale = plus ? Math.max(0, plus - minus) / plus : 0, daily = cats.filter((c) => !c.nd);
-  daily.forEach((c) => { c.day = Math.max(0, c.rest) * scale / left; });
-  const want = daily.reduce((s, c) => s + c.day, 0), nowAll = daily.reduce((s, c) => s + c.now, 0), can = Math.max(0, Math.min((avail + nowAll - due) / pay.left, perDay - (own - nowAll)));
-  const cut = want > can ? can / want : 1;
-  daily.forEach((c) => { c.sum = Math.max(0, c.day * cut - c.now); });
-  const pool = Math.max(0, want * cut - nowAll), rows = daily.reduce((s, c) => s + c.sum, 0), f = rows ? Math.min(1, pool / rows) : 0;
-  daily.forEach((c) => { c.sum = Math.floor(c.sum * f + 1e-6); });
-  return { month, live, hold, unpaid, day: daily.reduce((s, c) => s + c.sum, 0), rows: daily, short: cut < .999 };
+  const t = today(), m = mk(t), left = dim(m) - +t.slice(8) + 1, live = living();
+  if (live === null) return null;
+  const bought = (b) => TX.reduce((s, x) => x.k === 'out' && !x.r && x.d === t && (!b || x.b === b) ? s + x.e : s, 0), now = bought(), day = Math.max(0, (live + now) / left - now);
+  const cats = limited().map((b) => { const own = bought(b.id), all = spent(m, b.id); return { ...b, own, rest: b.l - all + own, over: all >= b.l }; }).filter((c) => !c.nd);
+  cats.forEach((c) => { c.sum = Math.max(0, Math.max(0, c.rest) / left - c.own); });
+  const sum = cats.reduce((s, c) => s + c.sum, 0), f = sum > day ? day / sum : 1;
+  cats.forEach((c) => { c.sum = Math.floor(c.sum * f + 1e-6); });
+  return { month: live, day, rows: cats };
+};
+// Real money, separate from the budget above
+const outlook = () => {
+  const m = mk(today()), free = total(wallets()), saved = total(savings()), pay = bills(m).filter((b) => !b.tx).reduce((s, b) => s + eur(b.a, b.c), 0), live = Math.max(0, living() ?? 0);
+  return { free, saved, pay, live, end: free - pay - live };
 };
 // Days in a row without purchases; regular payments do not break it. Counts finished days.
 const streak = () => {
@@ -206,28 +205,44 @@ const view = () => location.hash.slice(1) || 'today';
 const back = (to = 'today') => `<a href="#${to}">Back</a>`;
 const bar = (p, c) => `<div class="bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, p))}%${c ? ';background:' + c : ''}"></i></div>`;
 const V = {};
+const todo = () => {
+  const t = today(), m = mk(t), prev = addM(m, -1), open = [...bills(m), ...bills(addM(m, 1))].filter((b) => !b.tx), late = open.filter((b) => b.due <= t);
+  return { t, m, prev, open, late, soon: late.length ? late : open.filter((b) => b.due === open[0].due),
+    rem: items(C.rm).filter((x) => x.f <= m && billDate(x, m) <= t && !docs['m-' + m]?.rd?.[x.id]), ripe: wishes().filter((w) => days(w.d, t) >= 7),
+    old: TX.length && days(C.bk || C.v0 || t, t) >= 30, sum: +t.slice(8) <= 7 && TX.some((x) => x.m === prev && x.k === 'out') };
+};
 V.today = () => {
-  const t = today(), m = mk(t), p = plan(), pay = payday(), next = mName(addM(m, 1)) + ' 1', isPay = (C.pd || [1, 15]).some((d) => billDate({ d }, m) === t);
-  const open = [...bills(m), ...bills(addM(m, 1))].filter((b) => !b.tx), late = open.filter((b) => b.due <= t), soon = late.length ? late : open.filter((b) => b.due === open[0].due);
-  const prev = addM(m, -1), sum = +t.slice(8) <= 7 && TX.some((x) => x.m === prev && x.k === 'out');
-  const after = p.live !== null ? [p.hold >= 1 && money(Math.round(p.hold)) + ' can go to savings', p.unpaid >= 1 && money(Math.round(p.unpaid)) + ' is kept for payments'].filter(Boolean).join(', ') : p.hold >= 1 || p.unpaid >= 1 ? 'To live on, after ' + [p.hold >= 1 && money(Math.round(p.hold)) + ' for savings', p.unpaid >= 1 && money(Math.round(p.unpaid)) + ' for payments'].filter(Boolean).join(' and ') : '';
-  const run = streak().now, rem = items(C.rm).filter((x) => x.f <= m && billDate(x, m) <= t && !docs['m-' + m]?.rd?.[x.id]), ripe = wishes().filter((w) => days(w.d, t) >= 7), old = TX.length && days(C.bk || C.v0 || t, t) >= 30;
+  const t = today(), m = mk(t), p = plan(), q = todo(), o = outlook(), n = q.late.length + q.rem.length + q.ripe.length + (q.old ? 1 : 0) + (canSuggest() ? 1 : 0), first = mName(addM(m, 1)) + ' 1';
+  const status = o.end < 0 ? `<span class="hot">${money(Math.round(-o.end))} short without new income</span>` : `<span style="color:#fff">${n ? plural(n, 'thing') + ' to do' : 'All money and payments'}</span>`;
   return `<header class="top"><h1 style="font-size:26px;line-height:32px;font-weight:600">${dName(t)}</h1><a href="#money">Settings</a></header>
-  <section class="two"><div><div class="mute">Left for ${mName(m)}</div><div style="font-size:36px;line-height:44px;font-weight:500;letter-spacing:-1px" class="${p.month < 0 ? 'hot' : ''}">${money(Math.round(p.month))}</div></div>
-  <div><div class="mute">${isPay ? 'Payday' : 'Payday in'}</div><div style="font-size:36px;line-height:44px;font-weight:500;letter-spacing:-1px">${isPay ? 'Today' : pay.left + (pay.left === 1 ? ' day' : ' days')}</div></div>
-  ${after ? `<p class="mute" style="grid-column:1/-1">${after}</p>` : ''}</section>
+  ${p ? `<section><div class="mute">Budget left for ${mName(m)}</div><div class="big ${p.month < 0 ? 'hot' : ''}" style="margin-bottom:0">${money(Math.round(p.month))}</div></section>
   <section class="today"><h2 style="font-size:16px;line-height:22px;font-weight:500">You can spend today</h2><div class="n">${whole(p.day)}</div>
-  ${p.rows.map((c) => `<div class="row"><span>${esc(c.n)}</span><span>${c.sum > 0 ? '<b>' + money(c.sum) + '</b>' : c.over ? 'Pause until ' + next : 'Done for today'}</span></div>`).join('')}
-  ${p.short ? '<p>Lowered to fit what you can live on.</p>' : p.rows.length ? '' : '<p>Set budgets in Settings to split this by category.</p>'}</section>
+  ${p.rows.map((c) => `<div class="row"><span>${esc(c.n)}</span><span>${c.sum > 0 ? '<b>' + money(c.sum) + '</b>' : c.over ? 'Pause until ' + first : 'Done for today'}</span></div>`).join('')}</section>`
+  : `<section class="today stack" style="padding-bottom:22px"><h2>How much do you want to live on in a month?</h2><p style="padding:0">Food, transport, fun. Without rent and other regular payments.</p><button class="btn" style="background:#000;color:#fff" data-a="living">Set the amount</button></section>`}
+  <nav><a class="row" href="#overview">${status}<span>Overview</span></a></nav>
+  <div class="two foot"><button class="btn line" data-a="income">+ Income</button><button class="btn" data-a="expense">− Expense</button></div>`;
+};
+V.overview = () => {
+  const { t, m, prev, late, soon, rem, ripe, old, sum } = todo(), o = outlook(), hold = spare(), pay = payday(), isPay = (C.pd || [1, 15]).some((d) => billDate({ d }, m) === t), run = streak().now;
+  const num = (l, v) => `<div class="card"><div class="mute">${l}</div><div style="margin-top:4px;font-size:24px;line-height:30px;font-weight:500">${money(Math.round(v))}</div></div>`;
+  return `<header class="top">${back()}<a href="#money">Settings</a></header>
+  <section><h1 class="mute" style="font-weight:400">All your money</h1><div class="big">${money(Math.round(o.free + o.saved))}</div></section>
+  <section class="two">${num('Without savings', o.free)}${num('In savings', o.saved)}</section>
+  <section><h2 style="margin-bottom:12px">Until the end of ${mName(m)}</h2>
+  <div class="row"><span>You have, without savings</span><b>${money(Math.round(o.free))}</b></div>
+  <a class="row" style="color:#fff" href="#payments"><span>Payments still to make</span><b>${money(-Math.round(o.pay))}</b></a>
+  <button class="row" data-a="living"><span>Budget still to spend</span>${living() === null ? '<span class="link">Set</span>' : `<b>${money(-Math.round(o.live))}</b>`}</button>
+  <div class="row" style="border-top-color:#6b6b70"><span style="font-weight:600">Will be left</span><b class="${o.end < 0 ? 'hot' : ''}" style="font-size:22px">${money(Math.round(o.end))}</b></div>
+  <p class="mute" style="margin-top:8px">${o.end < 0 ? 'Your money does not cover this month yet. ' : ''}New income is not counted.</p></section>
   <nav>${rem.map((x) => `<div class="row"><span>${esc(x.n)}</span><button class="tick" role="checkbox" aria-checked="false" aria-label="${esc(x.n)} done" data-a="did" data-v="${x.id}"><i></i></button></div>`).join('')}
   ${ripe.map((w) => `<button class="row" data-a="decide" data-v="${w.id}"><span>Still need ${esc(w.n)}?</span><span class="link">Decide</span></button>`).join('')}
   ${old ? '<button class="row" data-a="backup"><span>Time to save a copy of your data</span><span class="link">Save</span></button>' : ''}${sum ? `<button class="row" data-a="month" data-v="${prev}"><span>${mName(prev)} summary is ready</span><span class="link">Open</span></button>` : ''}
-  ${p.live === null ? '<button class="row" data-a="living"><span>Choose how much to live on</span><span class="link">Set</span></button>' : ''}${p.hold >= 1 && savings().length ? `<button class="row" data-a="putaside"><span>Put ${money(Math.round(p.hold))} aside</span><span class="link">Move</span></button>` : ''}
   ${canSuggest() ? `<button class="row" data-a="suggest"><span>Set ${mName(m)} budgets from ${mName(prev)}</span><span class="link">Look</span></button>` : ''}
-  <a class="row" href="#payments"><span style="color:#fff">${soon.length ? soon.length + (soon.length === 1 ? ' payment ' : ' payments ') + (late.length ? 'to make now' : 'on ' + dName(soon[0].due)) : items(C.r).length ? 'All payments are done' : 'Add your regular payments'}</span><span>Payments</span></a>
+  ${hold >= 1 && savings().length ? `<button class="row" data-a="putaside"><span>Put ${money(Math.round(hold))} aside</span><span class="link">Move</span></button>` : ''}
+  <a class="row" href="#payments"><span style="color:#fff">${soon.length ? plural(soon.length, 'payment') + (late.length ? ' to make now' : ' on ' + dName(soon[0].due)) : items(C.r).length ? 'All payments are done' : 'Add your regular payments'}</span><span>Payments</span></a>
   <button class="row" data-a="month" data-v="${m}"><span>${money(Math.round(spent(m)))} spent this month${run >= 2 ? `<span class="mute" style="display:block;font-size:14px">${run} days in a row without purchases</span>` : ''}</span><span class="link">History</span></button>
-  <a class="row" href="#wishes"><span style="color:#fff">${wishes().length ? plural(wishes().length, 'wish').replace('wishs', 'wishes') + ' on pause' : 'Want something expensive?'}</span><span>Wishes</span></a></nav>
-  <div class="two foot"><button class="btn line" data-a="income">+ Income</button><button class="btn" data-a="expense">− Expense</button></div>`;
+  <a class="row" href="#wishes"><span style="color:#fff">${wishes().length ? plural(wishes().length, 'wish').replace('wishs', 'wishes') + ' on pause' : 'Want something expensive?'}</span><span>Wishes</span></a>
+  <div class="row"><span>${isPay ? 'Payday is today' : 'Payday in ' + plural(pay.left, 'day')}</span></div></nav>`;
 };
 const subs = () => {
   const l = items(C.r).filter((b) => b.sub).map((b) => ({ ...b, y: eur(b.a, b.c) * 12 })).sort((a, b) => b.y - a.y); if (!l.length) return '';
@@ -239,7 +254,7 @@ V.payments = () => {
   <b style="${b.tx ? 'color:var(--mute)' : ''}">${money(b.tx ? b.tx.ba : b.a, b.tx ? b.tx.bc : b.c)}</b><button class="tick" role="checkbox" aria-checked="${!!b.tx}" aria-label="${esc(b.n)} paid" data-a="tick" data-v="${b.id}" ${live ? '' : 'disabled'}><i><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#0a1424" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5l3.7 3.7 7.3-8"/></svg></i></button></div>`;
   const group = (list, live) => [...new Set(list.map((b) => b.due))].map((d) => `<section><h2 style="margin-bottom:12px">${dName(d)}</h2>${list.filter((b) => b.due === d).map((b) => line(b, live)).join('')}</section>`).join('');
   const later = left.length ? next.filter((b) => !now.some((x) => x.id === b.id)) : next, showNext = later.length > 0, gone = TX.filter((t) => t.m === m && t.r && t.a > 0 && !t.ok && C.r?.[t.r]?.x);
-  return `<header class="top">${back()}<button class="link" data-a="bill">Add payment</button></header>
+  return `<header class="top">${back('overview')}<button class="link" data-a="bill">Add payment</button></header>
   <section aria-live="polite"><h1 class="mute" style="font-weight:400">Left to pay in ${mName(m)}</h1><div class="big">${money(left.reduce((s, b) => s + eur(b.a, b.c), 0))}</div><p class="mute">${now.length ? (left.length ? now.length - left.length + ' of ' + now.length + ' paid' : 'Everything is paid') : 'Nothing planned this month'}</p></section>
   <div class="card" style="background:var(--blue);color:var(--deep);display:flex;justify-content:space-between;gap:12px;font-weight:500"><span>${had ? 'Left over from ' + mName(addM(m, -1)) : 'On your accounts'}</span><span style="font-size:20px">${money(total(wallets(), had ? m + '-01' : null))}</span></div>
   ${group(now, true)}${showNext ? `<p class="mute">Next month. You can tick these from ${mName(addM(m, 1))} 1.</p>` + group(later, false) : ''}
@@ -258,7 +273,7 @@ V.history = () => {
   const inc = L.filter((x) => x.k === 'in').reduce((s, x) => s + x.e, 0), pays = L.filter((x) => x.k === 'pay').reduce((s, x) => s + x.e, 0), lim = limited().reduce((s, b) => s + b.l, 0);
   const pad = (new Date(+m.slice(0, 4), +m.slice(5) - 1, 1).getDay() + 6) % 7;
   const label = (x) => x.k === 'move' ? srcName(x.w) + ' to ' + srcName(x.to) : x.n || cat(x), sub = (x) => x.k === 'out' ? cat(x) + ', ' + srcName(x.w) : x.k === 'move' ? 'Moved' : srcName(x.w);
-  return `<header class="top">${back()}<span style="display:flex;gap:8px;align-items:center"><button class="link" style="padding:0 12px" data-a="month" data-v="${addM(m, -1)}" aria-label="Previous month">←</button><span>${mName(m)} ${m.slice(0, 4)}</span><button class="link" style="padding:0 0 0 12px" data-a="month" data-v="${addM(m, 1)}" aria-label="Next month" ${m >= now ? 'disabled hidden' : ''}>→</button></span></header>
+  return `<header class="top">${back('overview')}<span style="display:flex;gap:8px;align-items:center"><button class="link" style="padding:0 12px" data-a="month" data-v="${addM(m, -1)}" aria-label="Previous month">←</button><span>${mName(m)} ${m.slice(0, 4)}</span><button class="link" style="padding:0 0 0 12px" data-a="month" data-v="${addM(m, 1)}" aria-label="Next month" ${m >= now ? 'disabled hidden' : ''}>→</button></span></header>
   <section><h1 class="mute" style="font-weight:400">${m === now ? 'Spent so far' : 'Spent in ' + mName(m)}</h1><div class="big">${money(Math.round(spent(m)))}</div><p class="mute">Income ${money(Math.round(inc))}${pays ? ', paid to credits ' + money(Math.round(pays)) : ''}${lim ? '. Budgets add up to ' + money(lim) : ''}</p></section>
   <section class="two"><div class="card"><div style="font-size:32px;line-height:38px;font-weight:500">${free}</div><div class="mute">${free === 1 ? 'day' : 'days'} with no purchases</div></div><div class="card"><div style="font-size:32px;line-height:38px;font-weight:500">${money(Math.round(max))}</div><div class="mute">${max ? 'biggest day, ' + mName(m) + ' ' + top : 'biggest day'}</div></div>
   ${m === now ? `<div class="card"><div style="font-size:32px;line-height:38px;font-weight:500">${run.now}</div><div class="mute">${run.now === 1 ? 'day' : 'days'} in a row without purchases</div></div><div class="card"><div style="font-size:32px;line-height:38px;font-weight:500">${run.best}</div><div class="mute">your best run</div></div>` : ''}</section>
@@ -292,7 +307,7 @@ V.money = () => {
 const wishes = () => items(C.wi);
 V.wishes = () => {
   const l = wishes(), t = today(), no = Object.values(C.wi || {}).filter((w) => w?.no);
-  return `<header class="top">${back()}<button class="link" data-a="wish">Add wish</button></header>
+  return `<header class="top">${back('overview')}<button class="link" data-a="wish">Add wish</button></header>
   <section><h1 style="font-size:32px;line-height:38px;font-weight:500;letter-spacing:-.5px">Pause before you buy</h1><p class="mute" style="margin-top:8px">Put an expensive wish here. In a week the app asks if you still need it.</p></section>
   ${no.length ? `<section class="card" style="background:var(--blue);color:var(--deep)"><div style="font-size:32px;line-height:38px;font-weight:500">${money(no.reduce((s, w) => s + w.a, 0))}</div><div>not spent on things you let go</div></section>` : ''}
   <section>${l.map((w) => { const left = 7 - days(w.d, t); return `<button class="row" style="min-height:72px" data-a="decide" data-v="${w.id}"><span>${esc(w.n)}<span class="mute" style="display:block;font-size:14px">${left > 0 ? plural(left, 'day') + ' to think' : 'Time to decide'}</span></span><b>${money(w.a)}</b></button>`; }).join('') || '<p class="mute">Nothing on pause.</p>'}</section>`;
@@ -550,7 +565,7 @@ const A = {
         cfg({ sb: m, b: Object.fromEntries(l.map((b) => [b.id, { l: v['b_' + b.id] || 0 }])) });
       }, del: () => cfg({ sb: m }), delText: 'Keep budgets as they are', delOnce: true });
   },
-  living: () => ask({ title: 'Money to live on', note: 'Food, transport, fun and everything else you buy in a month, without regular payments such as rent. The first screen then shows only this money, and the rest can go to savings.', fields: [{ k: 'lv', l: 'For a whole month, €', t: 'num', big: 1, v: C.lv || '' }],
+  living: () => ask({ title: 'Money to live on', note: 'Food, transport, fun and everything else you buy in a month, without regular payments such as rent. The first screen counts down only from this amount. Balances and payments do not change it.', fields: [{ k: 'lv', l: 'For a whole month, €', t: 'num', big: 1, v: C.lv || '' }],
     save: (v) => { if (!(v.lv > 0)) return NEED; cfg({ lv: v.lv }); }, del: C.lv > 0 && (() => cfg({ lv: 0 })), delText: 'Remove this limit' }),
   putaside: () => {
     const h = spare(), last = TX.find((x) => x.k === 'in' && wallets().some((w) => w.id === x.w)), from = last?.w || wallets()[0].id, to = savings().find((w) => w.c === srcCur(from)) || savings()[0];
