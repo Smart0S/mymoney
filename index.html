@@ -153,9 +153,10 @@ const reserve = (m) => {
 // The amount chosen to live on for a month, minus purchases so far. A month started halfway gets its share of days.
 const monthly = () => C.lv > 0 ? C.lv : limited().reduce((s, b) => s + b.l, 0);
 const living = () => {
-  const lv = monthly(); if (!(lv > 0)) return null;
-  const t = today(), m = mk(t), n = dim(m), from = C.v0 && mk(C.v0) === m ? +C.v0.slice(8) : 1;
-  return r2(lv * (n - from + 1) / n - TX.reduce((s, x) => x.k === 'out' && !x.r && x.m === m ? s + x.e : s, 0));
+  const t = today(), m = mk(t), lv = monthly(), set = C.mb?.[m]; // set = this month's budget typed in by hand
+  if (set === undefined && !(lv > 0)) return null;
+  const n = dim(m), from = C.v0 && mk(C.v0) === m ? +C.v0.slice(8) : 1;
+  return r2((set ?? lv * (n - from + 1) / n) - TX.reduce((s, x) => x.k === 'out' && !x.r && x.m === m ? s + x.e : s, 0));
 };
 // What is free to put aside. extra = income about to be added
 const spare = (extra = 0) => {
@@ -165,6 +166,20 @@ const spare = (extra = 0) => {
   return Math.max(0, r2(total(wallets()) + extra - keep - Math.max(0, live)));
 };
 // The month's budget and today's share of it. Balances, payments and savings do not change it.
+// What the money at hand allows until the end of the month: balances without savings, minus this month's payments
+// and those due by the next payday, minus the saving share. New income is never assumed.
+// After one full tracked month it does not advise more than the usual pace.
+const advise = () => {
+  const t = today(), m = mk(t), pay = payday(), left = dim(m) - +t.slice(8) + 1, free = total(wallets());
+  const keep = [m, addM(m, 1)].flatMap((x) => bills(x).filter((b) => !b.tx && (x === m || b.due <= pay.date))).reduce((s, b) => s + eur(b.a, b.c), 0), save = Math.max(0, (free - keep) * share() / 100), can = Math.max(0, free - keep - save);
+  const prev = addM(m, -1), usual = (C.v0 || t) <= prev + '-01' ? TX.reduce((s, x) => x.k === 'out' && !x.r && x.m === prev ? s + x.e : s, 0) / dim(prev) * left : 0, slow = usual >= 1 && usual <= can;
+  return { free, keep, save, slow, left, rest: Math.floor((slow ? usual : can) + 1e-6) };
+};
+const adviceCard = () => {
+  const a = advise(), m = mk(today()), n = a.rest, r = (x) => money(Math.round(x));
+  if (n < 1) return `<div class="card" style="background:#2c2c30"><b>Advice: do not plan new spending yet</b><p class="mute" style="margin-top:4px">You have ${r(a.free)}, and ${r(a.keep)} is needed for payments. Come back after your next income.</p></div>`;
+  return `<div class="card" style="background:#2c2c30"><b>Advice: ${a.slow ? 'about' : 'no more than'} ${money(n)} until the end of ${mName(m)}</b><p class="mute" style="margin:4px 0 8px">${a.slow ? 'That is your pace from last month, and your money allows it.' : `You have ${r(a.free)}${a.keep >= 1 ? '. ' + r(a.keep) + ' is for payments' : ''}${a.save >= 1 ? (a.keep >= 1 ? ', ' : '. ') + r(a.save) + ' is worth putting aside' : ''}. New income will raise it.`} That is about ${money(Math.floor(n / a.left))} a day.</p><button type="button" class="link" data-use="${n}" data-f="now">Use ${money(n)}</button></div>`;
+};
 const plan = () => {
   const t = today(), m = mk(t), left = dim(m) - +t.slice(8) + 1, live = living();
   if (live === null) return null;
@@ -215,7 +230,7 @@ V.today = () => {
   const t = today(), m = mk(t), p = plan(), q = todo(), o = outlook(), n = q.late.length + q.rem.length + q.ripe.length + (q.old ? 1 : 0) + (canSuggest() ? 1 : 0), first = mName(addM(m, 1)) + ' 1';
   const status = o.end < 0 ? `<span class="hot">${money(Math.round(-o.end))} short without new income</span>` : `<span style="color:#fff">${n ? plural(n, 'thing') + ' to do' : 'All money and payments'}</span>`;
   return `<header class="top"><h1 style="font-size:26px;line-height:32px;font-weight:600">${dName(t)}</h1><a href="#money">Settings</a></header>
-  ${p ? `<section><div class="mute">Budget left for ${mName(m)}</div><div class="big ${p.month < 0 ? 'hot' : ''}" style="margin-bottom:0">${money(Math.round(p.month))}</div></section>
+  ${p ? `<button style="width:100%" data-a="living" aria-label="Budget left for ${mName(m)}, ${money(Math.round(p.month))}. Change"><span class="mute" style="display:flex;justify-content:space-between"><span>Budget left for ${mName(m)}</span><span style="color:var(--blue)">Change</span></span><span class="big ${p.month < 0 ? 'hot' : ''}" style="display:block;margin-bottom:0">${money(Math.round(p.month))}</span></button>
   <section class="today"><h2 style="font-size:16px;line-height:22px;font-weight:500">You can spend today</h2><div class="n">${whole(p.day)}</div>
   ${p.rows.map((c) => `<div class="row"><span>${esc(c.n)}</span><span>${c.sum > 0 ? '<b>' + money(c.sum) + '</b>' : c.over ? 'Pause until ' + first : 'Done for today'}</span></div>`).join('')}</section>`
   : `<section class="today stack" style="padding-bottom:22px"><h2>How much do you want to live on in a month?</h2><p style="padding:0">Food, transport, fun. Without rent and other regular payments.</p><button class="btn" style="background:#000;color:#fff" data-a="living">Set the amount</button></section>`}
@@ -234,6 +249,7 @@ V.overview = () => {
   <button class="row" data-a="living"><span>Budget still to spend</span>${living() === null ? '<span class="link">Set</span>' : `<b>${money(-Math.round(o.live))}</b>`}</button>
   <div class="row" style="border-top-color:#6b6b70"><span style="font-weight:600">Will be left</span><b class="${o.end < 0 ? 'hot' : ''}" style="font-size:22px">${money(Math.round(o.end))}</b></div>
   <p class="mute" style="margin-top:8px">${o.end < 0 ? 'Your money does not cover this month yet. ' : ''}New income is not counted.</p></section>
+  ${tip() ? `<section class="card" style="background:var(--hot);color:#1c0d05;font-weight:500">${esc(tip())}</section>` : ''}
   <nav>${rem.map((x) => `<div class="row"><span>${esc(x.n)}</span><button class="tick" role="checkbox" aria-checked="false" aria-label="${esc(x.n)} done" data-a="did" data-v="${x.id}"><i></i></button></div>`).join('')}
   ${ripe.map((w) => `<button class="row" data-a="decide" data-v="${w.id}"><span>Still need ${esc(w.n)}?</span><span class="link">Decide</span></button>`).join('')}
   ${old ? '<button class="row" data-a="backup"><span>Time to save a copy of your data</span><span class="link">Save</span></button>' : ''}${sum ? `<button class="row" data-a="month" data-v="${prev}"><span>${mName(prev)} summary is ready</span><span class="link">Open</span></button>` : ''}
@@ -359,8 +375,8 @@ const field = (f) => {
   return `<label data-f="${f.k}"><span>${esc(f.l)}</span>${c}</label>`;
 };
 // save(values) returns an error text, or nothing when it is done
-const ask = ({ title, note, fields = [], save, ok = 'Save', del, delText = 'Delete', delOnce, watch }) => {
-  sheet.innerHTML = `<form novalidate><div class="head" style="margin:0"><h2 id="sheet-title">${esc(title)}</h2><button type="button" class="link" data-x>Cancel</button></div>${note ? `<p class="mute">${esc(note)}</p>` : ''}${fields.map(field).join('')}<p class="hot" role="alert" hidden></p>${save ? `<button class="btn">${esc(ok)}</button>` : ''}${del ? `<button type="button" class="btn line ${delOnce ? '' : 'hot'}" data-del>${esc(delText)}</button>` : ''}</form>`;
+const ask = ({ title, note, fields = [], save, ok = 'Save', del, delText = 'Delete', delOnce, extra = '', watch }) => {
+  sheet.innerHTML = `<form novalidate><div class="head" style="margin:0"><h2 id="sheet-title">${esc(title)}</h2><button type="button" class="link" data-x>Cancel</button></div>${note ? `<p class="mute">${esc(note)}</p>` : ''}${extra}${fields.map(field).join('')}<p class="hot" role="alert" hidden></p>${save ? `<button class="btn">${esc(ok)}</button>` : ''}${del ? `<button type="button" class="btn line ${delOnce ? '' : 'hot'}" data-del>${esc(delText)}</button>` : ''}</form>`;
   const form = $('form', sheet), err = $('[role=alert]', form);
   fields.forEach((f) => { if (f.list) form.elements[f.k].setAttribute('list', 'f-' + f.k + '-l'); });
   const read = () => Object.fromEntries(fields.map((f) => { const e = form.elements[f.k]; return [f.k, f.t === 'chk' ? e.checked : f.t === 'num' ? num(e.value) : e.value.trim()]; }));
@@ -368,6 +384,8 @@ const ask = ({ title, note, fields = [], save, ok = 'Save', del, delText = 'Dele
   const run = () => watch?.(read(), { label, show, form });
   form.oninput = () => { err.hidden = true; run(); };
   form.onsubmit = (e) => { e.preventDefault(); if (!save) return; const bad = save(read()); if (bad) { err.textContent = bad; err.hidden = false; } else sheet.close(); };
+  const use = $('[data-use]', form);
+  if (use) use.onclick = () => { const e = form.elements[use.dataset.f]; e.value = use.dataset.use; form.oninput(); };
   $('[data-x]', form).onclick = () => sheet.close();
   if (del) $('[data-del]', form).onclick = (e) => { if (delOnce || e.target.dataset.sure) { del(); sheet.close(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to confirm'; } };
   run(); sheet.showModal();
@@ -566,8 +584,18 @@ const A = {
         cfg({ sb: m, b: Object.fromEntries(l.map((b) => [b.id, { l: v['b_' + b.id] || 0 }])) });
       }, del: () => cfg({ sb: m }), delText: 'Keep budgets as they are', delOnce: true });
   },
-  living: () => ask({ title: 'Money to live on', note: 'Food, transport, fun and everything else you buy in a month, without regular payments such as rent. The first screen counts down only from this amount. Balances and payments do not change it.', fields: [{ k: 'lv', l: 'For a whole month, €', t: 'num', big: 1, v: C.lv || '' }],
-    save: (v) => { if (!(v.lv > 0)) return NEED; cfg({ lv: v.lv }); }, del: C.lv > 0 && (() => cfg({ lv: 0 })), delText: 'Remove this limit' }),
+  living: () => {
+    const m = mk(today()), live = living(), shown = live === null ? '' : Math.round(live);
+    ask({ title: 'Budget to live on', note: 'Food, transport, fun and everything else you buy, without rent and other regular payments. Balances and payments do not change it.', extra: adviceCard(),
+      fields: [{ k: 'now', l: 'Left for ' + mName(m) + ', €', t: 'num', big: 1, v: shown }, { k: 'lv', l: 'For every whole month, €', t: 'num', v: C.lv || '' }],
+      save: (v) => {
+        if (v.lv === null ? $('#f-lv').value.trim() : !(v.lv > 0)) return NEED;
+        if (v.now === null ? $('#f-now').value.trim() || live !== null : v.now < 0) return 'Enter what is left as a number, zero or more.';
+        if (v.now === null && v.lv === null) return 'Fill in at least one amount.';
+        const bought = TX.reduce((s, x) => x.k === 'out' && !x.r && x.m === m ? s + x.e : s, 0), typed = v.now !== null && v.now !== shown, other = (v.lv || 0) !== (C.lv || 0);
+        cfg({ lv: v.lv || 0, ...(typed ? { mb: { [m]: r2(v.now + bought) } } : other ? { mb: { [m]: null } } : {}) });
+      }, del: live !== null && (C.lv > 0 || C.mb?.[m] !== undefined) && (() => cfg({ lv: 0, mb: { [m]: null } })), delText: 'Remove this budget' });
+  },
   putaside: () => {
     const h = spare(), last = TX.find((x) => x.k === 'in' && wallets().some((w) => w.id === x.w)), from = last?.w || wallets()[0].id, to = savings().find((w) => w.c === srcCur(from)) || savings()[0];
     A.move(null, { a: conv(h, 'EUR', srcCur(from)), w: from, to: to.id, title: 'Put money aside', note: living() === null ? share() + '% of what you earned this month. You can change the share in Settings.' : 'What is left after payments and the money you live on.', ok: 'Put aside' });
