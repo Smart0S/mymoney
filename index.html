@@ -42,8 +42,11 @@ a,.link{color:var(--tint);text-decoration:none}
 .foot{margin-top:auto}.top .ico,.ico{display:inline-grid;place-items:center;width:44px;height:44px;color:#fff}
 .hero{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:28px;text-align:center}.hero b{font-weight:500;letter-spacing:-.045em;line-height:1;white-space:nowrap}
 .hero .day{padding:12px 26px;border-radius:32px;background:#231a3a;color:var(--tint);font-size:34px}
-.dock{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;justify-items:center;margin:auto -24px calc(-20px - env(safe-area-inset-bottom));padding:24px 10px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000 40px);pointer-events:none}
-.dock a,.dock button{position:relative;display:grid;place-items:center;width:58px;height:58px;color:#fff;pointer-events:auto}.dock .side{display:flex;flex-direction:column;align-items:center;grid-column:5;margin-bottom:54px}.dock .side a{height:52px}.dock>button:first-child{grid-column:2}
+.home{height:100vh;height:max(100dvh,540px);gap:22px!important}.home .hero{padding-top:14px}
+.mid{flex:1;min-height:0;display:flex;align-items:flex-start;gap:8px;margin-right:-14px}.log{flex:1;max-height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:1px solid #2e2e33;border-radius:24px;padding:4px 16px;background:#0b0b0d}
+.log .swipe .row{background:#0b0b0d}.log .swipe:first-child .row{border-top-color:transparent}
+.side{display:flex;flex-direction:column;align-items:center;margin:auto 0 0 auto}.side a{position:relative;display:grid;place-items:center;width:52px;height:54px;color:#fff}
+.dock{flex:none;display:flex;justify-content:center;gap:16px}.dock button{display:grid;place-items:center;width:62px;height:58px;color:#fff}
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.tri button{display:grid;justify-items:center;align-content:center;gap:8px;min-height:132px;border:1px solid #2e2e33;border-radius:26px;background:#121214}.tri button:active{background:#231a3a}
 .tri b{font-size:24px;line-height:28px}.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:74px;margin-top:14px;text-align:center;color:var(--mute);font-size:13px;line-height:18px}.week i{display:block;border-radius:6px;background:var(--tint)}
 .swipe{position:relative;overflow:hidden}.swipe .under{position:absolute;inset:1px 0 0;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;background:#ff8b8b;color:#2a0808;font-weight:600;visibility:hidden}
@@ -334,7 +337,7 @@ const todo = () => {
 V.today = () => {
   const t = today(), m = mk(t), p = plan(), q = todo(), o = outlook(), n = q.late.length + q.rem.length + q.ripe.length + (q.old ? 1 : 0) + (canSuggest() ? 1 : 0), first = mName(addM(m, 1)) + ' 1';
   const pay = payday(), isPay = (C.pd || [1, 15]).some((d) => billDate({ d }, m) === t), size = (x) => 'font-size:' + (x.length > 6 ? 'min(68px,17vw)' : x.length > 4 ? 'min(84px,21vw)' : 'min(104px,26vw)');
-  const last = TX.filter((x) => !x.pre && x.m === m).sort((a, b) => b.at - a.at).slice(0, 4), when = (d) => days(d, t) === 0 ? 'Today' : days(d, t) === 1 ? 'Yesterday' : dName(d);
+  const last = TX.filter((x) => !x.pre && x.m === m).sort((a, b) => b.at - a.at).slice(0, 100), when = (d) => days(d, t) === 0 ? 'Today' : days(d, t) === 1 ? 'Yesterday' : dName(d);
   const left = p && money(Math.round(p.month)), day = p && whole(p.day);
   return `<header class="top"><div><h1 style="font-size:26px;line-height:32px;font-weight:600">${dName(t)}</h1><p class="mute">${isPay ? 'Payday is today' : 'Payday in ' + plural(pay.left, 'day')}</p></div></header>
   ${p ? `<section class="hero"><button data-a="living" aria-label="Budget left for ${mName(m)}, ${left}. Tap to change"><b class="${p.month < 0 ? 'hot' : ''}" style="${size(left)}">${left}</b></button>
@@ -342,13 +345,13 @@ V.today = () => {
   ${p.rows.length ? `<p class="mute">${p.rows.map((c) => esc(c.n) + ' ' + (c.sum > 0 ? money(c.sum) : c.over ? 'paused' : 'done')).join(' · ')}</p>` : ''}
   ${o.end < 0 ? `<p class="hot" style="font-size:15px">${money(Math.round(-o.end))} short without new income</p>` : ''}</section>`
   : `<section class="today stack" style="padding-bottom:22px"><h2>How much do you want to live on in a month?</h2><p style="padding:0">Food, transport, fun. Without rent and other regular payments.</p><button class="btn" style="background:#000;color:#fff" data-a="living">Set the amount</button></section>`}
-  ${last.length ? `<section>${last.map((x) => `<div class="swipe"><div class="under" aria-hidden="true">Delete</div><button class="row" style="min-height:62px" data-a="tx" data-v="${x.m}/${x.id}"><span>${esc(txName(x))}<span class="mute" style="display:block;font-size:14px">${esc(when(x.d))}</span></span><b style="${x.k === 'in' ? 'color:var(--tint)' : ''}">${x.k === 'in' ? '+' : x.k === 'move' ? '' : '−'}${sumText(x)}</b></button></div>`).join('')}</section>` : ''}
-  <nav class="dock"><button data-a="income" aria-label="Add income">${icon('plus', 36, 1.8)}</button>
-  <button data-a="move" aria-label="Move money">${icon('swap', 34, 1.7)}</button>
-  <button data-a="expense" aria-label="Add expense">${icon('minus', 36, 1.8)}</button>
+  <div class="mid">${last.length ? `<section class="log" tabindex="0" aria-label="This month">${last.map((x) => `<div class="swipe"><div class="under" aria-hidden="true">Delete</div><button class="row" style="min-height:62px" data-a="tx" data-v="${x.m}/${x.id}"><span>${esc(txName(x))}<span class="mute" style="display:block;font-size:14px">${esc(when(x.d))}</span></span><b style="${x.k === 'in' ? 'color:var(--tint)' : ''}">${x.k === 'in' ? '+' : x.k === 'move' ? '' : '−'}${sumText(x)}</b></button></div>`).join('')}</section>` : ''}
   <div class="side"><a href="#options" aria-label="Settings">${icon('gear', 31, 1.6)}</a>
   <a href="#overview" aria-label="All money and payments${n ? ', ' + plural(n, 'thing') + ' to do' : ''}">${icon('more', 32, 1.8)}${n ? `<span class="badge">${n}</span>` : ''}</a>
-  <a href="#habits" aria-label="Bad habits">${stopSign}</a></div></nav>`;
+  <a href="#habits" aria-label="Bad habits">${stopSign}</a></div></div>
+  <nav class="dock"><button data-a="income" aria-label="Add income">${icon('plus', 36, 1.8)}</button>
+  <button data-a="move" aria-label="Move money">${icon('swap', 34, 1.7)}</button>
+  <button data-a="expense" aria-label="Add expense">${icon('minus', 36, 1.8)}</button></nav>`;
 };
 V.overview = () => {
   const { t, m, prev, late, soon, rem, ripe, old, sum } = todo(), o = outlook(), hold = spare(), run = streak().now;
@@ -501,8 +504,11 @@ const render = () => {
   if (name === 'setup' && shown === 'setup') return; // never redraw fields being filled in
   const key = document.activeElement?.closest?.('#app [data-a]'), sel = key && `[data-a="${key.dataset.a}"]` + (key.dataset.v ? `[data-v="${CSS.escape(key.dataset.v)}"]` : '');
   const fresh = shown !== v;
+  const at = fresh ? 0 : $('.log')?.scrollTop || 0;
+  app.className = name === 'today' ? 'home' : '';
   app.innerHTML = V[name](v.slice(7));
   shown = v;
+  if (at && $('.log')) $('.log').scrollTop = at;
   if (fresh) scrollTo(0, 0); else if (sel) $(sel, app)?.focus({ preventScroll: true });
 };
 
