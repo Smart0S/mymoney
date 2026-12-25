@@ -238,13 +238,13 @@ V.payments = () => {
   const line = (b, live) => `<div class="row" style="min-height:72px"><button style="flex:1;min-height:56px" data-a="bill" data-v="${b.id}"><span style="display:block;${b.tx ? 'color:var(--mute)' : ''}">${esc(b.n)}</span><span class="mute" style="font-size:14px">${b.tx?.pre ? 'paid earlier' : 'from ' + esc(srcName(b.tx ? b.tx.w : b.w))}</span>${billErr?.id === b.id ? `<span class="hot" style="display:block;font-size:14px">${esc(billErr.t)}</span>` : ''}</button>
   <b style="${b.tx ? 'color:var(--mute)' : ''}">${money(b.tx ? b.tx.ba : b.a, b.tx ? b.tx.bc : b.c)}</b><button class="tick" role="checkbox" aria-checked="${!!b.tx}" aria-label="${esc(b.n)} paid" data-a="tick" data-v="${b.id}" ${live ? '' : 'disabled'}><i><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#0a1424" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5l3.7 3.7 7.3-8"/></svg></i></button></div>`;
   const group = (list, live) => [...new Set(list.map((b) => b.due))].map((d) => `<section><h2 style="margin-bottom:12px">${dName(d)}</h2>${list.filter((b) => b.due === d).map((b) => line(b, live)).join('')}</section>`).join('');
-  const later = left.length ? next.filter((b) => !now.some((x) => x.id === b.id)) : next, showNext = later.length > 0;
+  const later = left.length ? next.filter((b) => !now.some((x) => x.id === b.id)) : next, showNext = later.length > 0, gone = TX.filter((t) => t.m === m && t.r && t.a > 0 && !t.ok && C.r?.[t.r]?.x);
   return `<header class="top">${back()}<button class="link" data-a="bill">Add payment</button></header>
   <section aria-live="polite"><h1 class="mute" style="font-weight:400">Left to pay in ${mName(m)}</h1><div class="big">${money(left.reduce((s, b) => s + eur(b.a, b.c), 0))}</div><p class="mute">${now.length ? (left.length ? now.length - left.length + ' of ' + now.length + ' paid' : 'Everything is paid') : 'Nothing planned this month'}</p></section>
   <div class="card" style="background:var(--blue);color:var(--deep);display:flex;justify-content:space-between;gap:12px;font-weight:500"><span>${had ? 'Left over from ' + mName(addM(m, -1)) : 'On your accounts'}</span><span style="font-size:20px">${money(total(wallets(), had ? m + '-01' : null))}</span></div>
   ${group(now, true)}${showNext ? `<p class="mute">Next month. You can tick these from ${mName(addM(m, 1))} 1.</p>` + group(later, false) : ''}
   ${items(C.r).length ? '' : '<p class="mute">Add rent, subscriptions and other payments that repeat every month. Each one remembers the account it is paid from.</p>'}
-  ${subs()}<section><h2 style="margin-bottom:12px">Money on accounts</h2><div class="two">${wallets().map((w) => `<div class="card" style="padding:12px 16px"><div class="mute" style="font-size:14px">${esc(w.n)}</div><b style="font-size:18px">${money(bal(w), w.c)}</b></div>`).join('')}</div></section>`;
+  ${gone.length ? `<section><h2 style="margin-bottom:12px">Taken for deleted payments</h2>${gone.map((t) => `<button class="row" data-a="giveback" data-v="${m}/${t.id}"><span>${esc(t.n)}<span class="mute" style="display:block;font-size:14px">${money(t.a, srcCur(t.w))} from ${esc(srcName(t.w))}</span></span><span class="link">Check</span></button>`).join('')}</section>` : ''}${subs()}<section><h2 style="margin-bottom:12px">Money on accounts</h2><div class="two">${wallets().map((w) => `<div class="card" style="padding:12px 16px"><div class="mute" style="font-size:14px">${esc(w.n)}</div><b style="font-size:18px">${money(bal(w), w.c)}</b></div>`).join('')}</div></section>`;
 };
 V.history = () => {
   const t = today(), now = mk(t), m = hist.m || now, L = TX.filter((x) => x.m === m), out = L.filter((x) => x.k === 'out' && !x.pre), n = dim(m), first = C.v0 && mk(C.v0) === m ? +C.v0.slice(8) : 1;
@@ -423,6 +423,7 @@ const give = async (file) => {
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   return true;
 };
+const paidEarlier = (b, id, due) => ({ k: 'out', pre: 1, a: 0, e: 0, w: b.w, n: b.n, d: due, r: id, b: b.b || '', ba: b.a, bc: b.c, at: Date.now() });
 const A = {
   income: () => entry('in'), expense: () => entry('out'),
   month: (m) => { hist = { m, d: null }; if (view() === 'history') render(); else location.hash = 'history'; },
@@ -468,10 +469,16 @@ const A = {
   day: (d) => { hist.d = +d; render(); },
   pay: payCredit,
   close: (id) => { cfg({ k: { [id]: { x: 1 } } }); location.hash = 'money'; },
-  tick: (id) => {
+  tick: (id, sure) => {
     const m = mk(today()), b = bills(m).find((x) => x.id === id); billErr = null;
     if (!b) return;
+    if (b.tx?.pre) { ask({ title: b.n + ' is marked as paid earlier', note: 'No money was taken for it. Remove the mark only if it is not paid yet.', del: () => dropTx(b.tx), delText: 'Not paid yet, remove the mark', delOnce: true }); return; }
     if (b.tx) { dropTx(b.tx); return; }
+    // In the first month the balances may already be without this money, so ask before taking it
+    if (sure !== true && !b.cr && C.v0 && mk(C.v0) === m) {
+      const w = wallets().find((x) => x.id === b.w);
+      if (w) { ask({ title: b.n + ', ' + money(b.a, b.c), note: 'Is this money still in the balance of ' + w.n + '?', ok: 'Yes, take it now', save: () => { A.tick(id, true); }, del: () => write('m-' + m, { tx: { ['r-' + id]: paidEarlier(b, id, b.due) } }), delText: 'No, I paid it earlier', delOnce: true }); return; }
+    }
     const w = wallets().find((x) => x.id === b.w), k = b.cr && { id: b.cr, ...C.k[b.cr] };
     const fail = (t) => { billErr = { id, t }; render(); };
     if (!w) return fail('Choose an account for it first');
@@ -498,10 +505,18 @@ const A = {
         if (!v.n) return 'Give it a name.'; if (!(v.a > 0)) return NEED;
         if (!(v.d >= 1 && v.d <= 31 && v.d % 1 === 0)) return 'The day must be from 1 to 31.';
         const t = today(), m = mk(t), f = b?.f || (billDate(v, m) < t ? addM(m, 1) : m), key = id || newId(), n = near(v.d);
-        if (v.pre && !v.cr) write('m-' + n.month, { tx: { ['r-' + key]: { k: 'out', pre: 1, a: 0, e: 0, w: v.w, n: v.n, d: n.due, r: key, b: v.b, ba: v.a, bc: v.c, at: Date.now() } } });
+        if (v.pre && !v.cr) write('m-' + n.month, { tx: { ['r-' + key]: paidEarlier(v, key, n.due) } });
         else if (n.tx?.pre) write('m-' + n.month, { tx: { ['r-' + key]: null } });
         cfg({ r: { [key]: { n: v.n, a: v.a, c: v.c, d: v.d, w: v.w, b: v.cr ? '' : v.b, cr: v.cr || '', sub: v.sub ? 1 : 0, f, o: b?.o || order(C.r) } } });
-      }, del: b && (() => cfg({ r: { [id]: { x: 1 } } })) });
+      }, del: b && (() => {
+        const took = TX.find((x) => x.m === mk(today()) && x.id === 'r-' + id && x.a > 0);
+        cfg({ r: { [id]: { x: 1 } } });
+        if (took) setTimeout(() => A.giveback(took.m + '/' + took.id), 50);
+      }) });
+  },
+  giveback: (v) => {
+    const [m, id] = v.split('/'), t = TX.find((x) => x.m === m && x.id === id); if (!t) return;
+    ask({ title: 'Return ' + money(t.a, srcCur(t.w)) + ' to ' + srcName(t.w) + '?', note: t.n + ' is no longer in your payments, but its money was taken this month.', ok: 'Return the money', save: () => { dropTx(t); }, del: () => write('m-' + m, { tx: { [id]: { ok: 1 } } }), delText: 'No, it was really paid', delOnce: true });
   },
   wallet: (id) => {
     const isNew = !id || id === '+', w = !isNew && { id, ...C.w[id] };
