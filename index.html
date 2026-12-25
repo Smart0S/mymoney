@@ -247,7 +247,7 @@ V.today = () => {
   const left = p && money(Math.round(p.month)), day = p && whole(p.day);
   return `<header class="top"><div><h1 style="font-size:26px;line-height:32px;font-weight:600">${dName(t)}</h1><p class="mute">${isPay ? 'Payday is today' : 'Payday in ' + plural(pay.left, 'day')}</p></div>${gear()}</header>
   <div class="stack" style="margin:auto 0">
-  ${p ? `<section class="two"><button class="sq" data-a="living" aria-label="Budget left for ${mName(m)}, ${left}. Tap to change"><span class="mute">Budget for ${mName(m)}</span><b class="${p.month < 0 ? 'hot' : ''}" style="${size(left)}">${left}</b></button>
+  ${p ? `<section class="two"><button class="sq" data-a="living" aria-label="Budget left for ${mName(m)}, ${left}. Tap to change"><b class="${p.month < 0 ? 'hot' : ''}" style="${size(left)}">${left}</b></button>
   <div class="sq on" role="img" aria-label="You can spend today: ${day}"><b style="${size(day)}">${day}</b></div></section>
   ${p.rows.length ? `<section>${p.rows.map((c) => `<div class="row"><span>${esc(c.n)}</span><span>${c.sum > 0 ? '<b>' + money(c.sum) + '</b>' : `<span class="mute">${c.over ? 'Pause until ' + first : 'Done for today'}</span>`}</span></div>`).join('')}</section>` : ''}`
   : `<section class="today stack" style="padding-bottom:22px"><h2>How much do you want to live on in a month?</h2><p style="padding:0">Food, transport, fun. Without rent and other regular payments.</p><button class="btn" style="background:#000;color:#fff" data-a="living">Set the amount</button></section>`}
