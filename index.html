@@ -36,7 +36,11 @@ a,.link{color:var(--blue);text-decoration:none}
 .bar{height:10px;border-radius:5px;background:#2c2c30;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;border-radius:5px;background:var(--blue)}
 .btn{display:block;width:100%;min-height:56px;border-radius:28px;background:#fff;color:#000;font-weight:600;font-size:17px;text-align:center}
 .btn.line{background:#000;color:#fff;border:1px solid #6b6b70}
-.foot{margin-top:auto}.stack{display:flex;flex-direction:column;gap:12px}
+.foot{margin-top:auto}.top .ico,.ico{display:inline-grid;place-items:center;width:44px;height:44px;color:#fff}
+.sq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:168px;padding:16px 10px;border-radius:28px;text-align:center;background:var(--card)}
+.sq.on{background:var(--blue);color:var(--deep)}.sq span{font-size:15px;line-height:20px}.sq b{font-weight:500;letter-spacing:-.04em;line-height:1.05;white-space:nowrap}
+.keys{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);gap:12px}.keys>*{position:relative;display:grid;place-items:center;height:76px;border-radius:38px}
+.badge{position:absolute;top:8px;right:8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--hot);color:#1c0d05;font-size:13px;line-height:22px;font-weight:600;text-align:center}.stack{display:flex;flex-direction:column;gap:12px}
 .today{background:var(--blue);color:var(--deep);border-radius:28px;padding:22px 22px 10px}.today .n{font-size:80px;line-height:84px;font-weight:500;letter-spacing:-.04em;margin:4px 0 14px}
 .today .row{min-height:48px;border-color:#86a5df}.today p{padding-bottom:12px;font-size:15px}
 .tick{flex:none;width:52px;height:56px;margin-right:-8px;display:grid;place-items:center}
@@ -217,8 +221,15 @@ const tip = () => {
 
 /* ---------- screens ---------- */
 let hist = { m: null, d: null }, billErr = null;
+const PATH = {
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/><circle cx="12" cy="12" r="6.6"/>',
+  back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', more: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  plus: '<path d="M12 4v16M4 12h16"/>', minus: '<path d="M4 12h16"/>', swap: '<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>'
+};
+const icon = (k, n = 26, w = 1.8) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATH[k]}</svg>`;
+const gear = () => `<a class="ico" style="margin-right:-9px" href="#money" aria-label="Settings">${icon('gear')}</a>`;
 const view = () => location.hash.slice(1) || 'today';
-const back = (to = 'today') => `<a href="#${to}">Back</a>`;
+const back = (to = 'today') => `<a class="ico" style="margin-left:-9px" href="#${to}" aria-label="Back">${icon('back')}</a>`;
 const bar = (p, c) => `<div class="bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, p))}%${c ? ';background:' + c : ''}"></i></div>`;
 const V = {};
 const todo = () => {
@@ -229,19 +240,23 @@ const todo = () => {
 };
 V.today = () => {
   const t = today(), m = mk(t), p = plan(), q = todo(), o = outlook(), n = q.late.length + q.rem.length + q.ripe.length + (q.old ? 1 : 0) + (canSuggest() ? 1 : 0), first = mName(addM(m, 1)) + ' 1';
-  const status = o.end < 0 ? `<span class="hot">${money(Math.round(-o.end))} short without new income</span>` : `<span style="color:#fff">${n ? plural(n, 'thing') + ' to do' : 'All money and payments'}</span>`;
-  return `<header class="top"><h1 style="font-size:26px;line-height:32px;font-weight:600">${dName(t)}</h1><a href="#money">Settings</a></header>
-  ${p ? `<button style="width:100%" data-a="living" aria-label="Budget left for ${mName(m)}, ${money(Math.round(p.month))}. Change"><span class="mute" style="display:flex;justify-content:space-between"><span>Budget left for ${mName(m)}</span><span style="color:var(--blue)">Change</span></span><span class="big ${p.month < 0 ? 'hot' : ''}" style="display:block;margin-bottom:0">${money(Math.round(p.month))}</span></button>
-  <section class="today"><h2 style="font-size:16px;line-height:22px;font-weight:500">You can spend today</h2><div class="n">${whole(p.day)}</div>
-  ${p.rows.map((c) => `<div class="row"><span>${esc(c.n)}</span><span>${c.sum > 0 ? '<b>' + money(c.sum) + '</b>' : c.over ? 'Pause until ' + first : 'Done for today'}</span></div>`).join('')}</section>`
+  const pay = payday(), isPay = (C.pd || [1, 15]).some((d) => billDate({ d }, m) === t), size = (x) => 'font-size:' + (x.length > 6 ? 'min(30px,7.5vw)' : x.length > 4 ? 'min(38px,9.6vw)' : 'min(54px,13.6vw)');
+  const left = p && money(Math.round(p.month)), day = p && whole(p.day);
+  return `<header class="top"><div><h1 style="font-size:26px;line-height:32px;font-weight:600">${dName(t)}</h1><p class="mute">${isPay ? 'Payday is today' : 'Payday in ' + plural(pay.left, 'day')}</p></div>${gear()}</header>
+  <div class="stack" style="margin:auto 0">
+  ${p ? `<section class="two"><button class="sq" data-a="living" aria-label="Budget left for ${mName(m)}, ${left}. Tap to change"><span class="mute">Budget left for ${mName(m)}</span><b class="${p.month < 0 ? 'hot' : ''}" style="${size(left)}">${left}</b></button>
+  <div class="sq on"><span>You can spend today</span><b style="${size(day)}">${day}</b></div></section>
+  ${p.rows.length ? `<section>${p.rows.map((c) => `<div class="row"><span>${esc(c.n)}</span><span>${c.sum > 0 ? '<b>' + money(c.sum) + '</b>' : `<span class="mute">${c.over ? 'Pause until ' + first : 'Done for today'}</span>`}</span></div>`).join('')}</section>` : ''}`
   : `<section class="today stack" style="padding-bottom:22px"><h2>How much do you want to live on in a month?</h2><p style="padding:0">Food, transport, fun. Without rent and other regular payments.</p><button class="btn" style="background:#000;color:#fff" data-a="living">Set the amount</button></section>`}
-  <nav><a class="row" href="#overview">${status}<span>Overview</span></a></nav>
-  <div class="two foot"><button class="btn line" data-a="income">+ Income</button><button class="btn" data-a="expense">− Expense</button></div>`;
+  ${o.end < 0 ? `<p class="hot" style="text-align:center;font-size:15px">${money(Math.round(-o.end))} short without new income</p>` : ''}</div>
+  <nav class="keys"><button style="border:1px solid #6b6b70" data-a="income" aria-label="Add income">${icon('plus', 38, 2)}</button>
+  <a style="color:#fff" href="#overview" aria-label="All money and payments${n ? ', ' + plural(n, 'thing') + ' to do' : ''}">${icon('more', 34, 2)}${n ? `<span class="badge">${n}</span>` : ''}</a>
+  <button style="background:#fff;color:#000" data-a="expense" aria-label="Add expense">${icon('minus', 38, 2)}</button></nav>`;
 };
 V.overview = () => {
   const { t, m, prev, late, soon, rem, ripe, old, sum } = todo(), o = outlook(), hold = spare(), pay = payday(), isPay = (C.pd || [1, 15]).some((d) => billDate({ d }, m) === t), run = streak().now;
   const num = (l, v, usd) => `<div class="card"><div class="mute">${l}</div><div style="margin-top:4px;font-size:24px;line-height:30px;font-weight:500">${money(Math.round(v))}</div>${usd ? `<div class="mute">≈ ${money(Math.round(conv(v, 'EUR', 'USD')), 'USD')}</div>` : ''}</div>`;
-  return `<header class="top">${back()}<a href="#money">Settings</a></header>
+  return `<header class="top">${back()}${gear()}</header>
   <section><h1 class="mute" style="font-weight:400">All your money</h1><div class="big">${money(Math.round(o.free + o.saved))}</div></section>
   <section class="two">${num('Without savings', o.free)}${num('In savings', o.saved, true)}</section>
   <section><h2 style="margin-bottom:12px">Until the end of ${mName(m)}</h2>
@@ -310,8 +325,8 @@ const goalHas = (g) => { const w = g.src && savings().find((x) => x.id === g.src
 V.money = () => {
   const m = mk(today()), debt = items(C.k), owe = debt.reduce((s, k) => s + eur(Math.max(0, owed(k)), k.c), 0), av = total(wallets()), hint = tip();
   const acc = (w) => `<button class="row" data-a="wallet" data-v="${w.id}"><span>${esc(w.n)}${w.sv ? `<span class="${w.pl ? 'mute' : 'link'}" style="display:block;min-height:0;font-size:14px">${esc(w.pl || 'Choose where it is')}</span>` : ''}</span><span>${w.c !== 'EUR' ? `<span class="mute" style="font-size:14px;margin-right:10px">≈ ${money(Math.round(eur(bal(w), w.c)))}</span>` : ''}<b class="${bal(w) < 0 ? 'hot' : ''}">${money(bal(w), w.c)}</b></span></button>`;
-  return `<header class="top">${back()}<button class="link" data-a="move">Move money</button></header>
-  <section><h1 class="mute" style="font-weight:400">Available now, excluding savings</h1><div class="big">${money(Math.round(av))}</div>${owe ? `<p class="mute">${money(Math.round(av - owe))} after paying off credit</p>` : ''}</section>
+  return `<header class="top">${back()}</header>
+  <section><h1 class="mute" style="font-weight:400">Available now, without savings</h1><div class="big">${money(Math.round(av))}</div>${owe ? `<p class="mute">${money(Math.round(av - owe))} after paying off credit</p>` : ''}<button class="btn line" style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px" data-a="move">${icon('swap', 24, 2)}Move money</button></section>
   <section><div class="head"><h2>Accounts</h2><button class="link" data-a="wallet">Add</button></div>${wallets().map(acc).join('')}</section>
   <section><div class="head"><h2>Credits</h2><button class="link" data-a="credit">Add</button></div><div class="stack">${debt.map((k) => { const o = owed(k), all = k.t + lent(k); return `<a class="card" style="color:#fff" href="#credit-${k.id}"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span>${esc(k.n)}</span><span class="${o > 0 ? 'hot' : ''}" style="font-size:24px;line-height:30px;font-weight:500">${money(-o, k.c)}</span></span>${bar(all ? paidTo(k) / all * 100 : 100, '#fff')}<span class="mute" style="display:block;margin-top:10px">${o > 0 ? money(paidTo(k), k.c) + ' paid of ' + money(all, k.c) : 'Paid off. Open to close it.'}</span></a>`; }).join('') || '<p class="mute">No credits.</p>'}</div></section>
   <section><div class="head"><h2>Budgets for ${mName(m)}</h2><button class="link" data-a="budget">Add</button></div><div class="stack">${budgets().map((b) => { const u = spent(m, b.id), over = b.l > 0 && u > b.l; return `<button style="width:100%;min-height:44px" data-a="budget" data-v="${b.id}"><span style="display:flex;justify-content:space-between;gap:12px"><span>${esc(b.n)}</span><span><b class="${over ? 'hot' : ''}">${b.l > 0 ? (over ? money(u - b.l) + ' over' : money(b.l - u) + ' left') : money(u) + ' spent'}</b><span class="mute" style="font-size:14px;margin-left:8px">${b.l > 0 ? 'of ' + money(b.l) : 'no limit'}</span></span></span>${b.l > 0 ? bar(u / b.l * 100, over ? 'var(--hot)' : '') : ''}</button>`; }).join('')}</div></section>
@@ -379,7 +394,7 @@ const field = (f) => {
 };
 // save(values) returns an error text, or nothing when it is done
 const ask = ({ title, note, fields = [], save, ok = 'Save', del, delText = 'Delete', delOnce, extra = '', watch }) => {
-  sheet.innerHTML = `<form novalidate><div class="head" style="margin:0"><h2 id="sheet-title">${esc(title)}</h2><button type="button" class="link" data-x>Cancel</button></div>${note ? `<p class="mute">${esc(note)}</p>` : ''}${extra}${fields.map(field).join('')}<p class="hot" role="alert" hidden></p>${save ? `<button class="btn">${esc(ok)}</button>` : ''}${del ? `<button type="button" class="btn line ${delOnce ? '' : 'hot'}" data-del>${esc(delText)}</button>` : ''}</form>`;
+  sheet.innerHTML = `<form novalidate><div class="head" style="margin:0"><h2 id="sheet-title">${esc(title)}</h2><button type="button" class="ico" style="margin-right:-9px" data-x aria-label="Close">${icon('close')}</button></div>${note ? `<p class="mute">${esc(note)}</p>` : ''}${extra}${fields.map(field).join('')}<p class="hot" role="alert" hidden></p>${save ? `<button class="btn">${esc(ok)}</button>` : ''}${del ? `<button type="button" class="btn line ${delOnce ? '' : 'hot'}" data-del>${esc(delText)}</button>` : ''}</form>`;
   const form = $('form', sheet), err = $('[role=alert]', form);
   fields.forEach((f) => { if (f.list) form.elements[f.k].setAttribute('list', 'f-' + f.k + '-l'); });
   const read = () => Object.fromEntries(fields.map((f) => { const e = form.elements[f.k]; return [f.k, f.t === 'chk' ? e.checked : f.t === 'num' ? num(e.value) : e.value.trim()]; }));
