@@ -134,7 +134,8 @@ const paidTo = (k) => r2(TX.reduce((s, t) => t.cr === k.id ? s + t.ca : s, 0));
 const lent = (k) => r2(TX.reduce((s, t) => t.k === 'out' && t.w === k.id ? s + t.a : s, 0)); // spent straight from the credit card
 const owed = (k) => r2(k.t + lent(k) - paidTo(k));
 const srcCur = (id) => (C.w?.[id] || C.k?.[id])?.c || 'EUR';
-const srcName = (id) => (C.w?.[id] || C.k?.[id])?.n || 'Deleted account';
+const full = (w) => w.n + (w.sv && w.pl ? ', ' + w.pl.toLowerCase().replace('paypal', 'PayPal') : ''); // savings also say where they are kept
+const srcName = (id) => { const w = C.w?.[id] || C.k?.[id]; return w ? full(w) : 'Deleted account'; };
 const spent = (m, b) => TX.reduce((s, t) => t.k === 'out' && t.m === m && (!b || t.b === b) ? s + t.e : s, 0);
 const budgets = () => items(C.b), limited = () => budgets().filter((b) => b.l > 0);
 const billDate = (b, m) => m + '-' + p2(Math.min(b.d, dim(m)));
@@ -306,7 +307,7 @@ const cushion = () => {
 };
 V.money = () => {
   const m = mk(today()), debt = items(C.k), owe = debt.reduce((s, k) => s + eur(Math.max(0, owed(k)), k.c), 0), av = total(wallets()), hint = tip();
-  const acc = (w) => `<button class="row" data-a="wallet" data-v="${w.id}"><span>${esc(w.n)}</span><span>${w.c !== 'EUR' ? `<span class="mute" style="font-size:14px;margin-right:10px">≈ ${money(Math.round(eur(bal(w), w.c)))}</span>` : ''}<b class="${bal(w) < 0 ? 'hot' : ''}">${money(bal(w), w.c)}</b></span></button>`;
+  const acc = (w) => `<button class="row" data-a="wallet" data-v="${w.id}"><span>${esc(w.n)}${w.sv ? `<span class="${w.pl ? 'mute' : 'link'}" style="display:block;min-height:0;font-size:14px">${esc(w.pl || 'Choose where it is')}</span>` : ''}</span><span>${w.c !== 'EUR' ? `<span class="mute" style="font-size:14px;margin-right:10px">≈ ${money(Math.round(eur(bal(w), w.c)))}</span>` : ''}<b class="${bal(w) < 0 ? 'hot' : ''}">${money(bal(w), w.c)}</b></span></button>`;
   return `<header class="top">${back()}<button class="link" data-a="move">Move money</button></header>
   <section><h1 class="mute" style="font-weight:400">Available now, excluding savings</h1><div class="big">${money(Math.round(av))}</div>${owe ? `<p class="mute">${money(Math.round(av - owe))} after paying off credit</p>` : ''}</section>
   <section><div class="head"><h2>Accounts</h2><button class="link" data-a="wallet">Add</button></div>${wallets().map(acc).join('')}</section>
@@ -393,7 +394,7 @@ const ask = ({ title, note, fields = [], save, ok = 'Save', del, delText = 'Dele
 };
 sheet.onclick = (e) => { if (e.target === sheet) sheet.close(); };
 const NEED = 'Enter an amount above zero.';
-const accs = (list) => list.map((w) => [w.id, w.n + ' · ' + money(bal(w), w.c)]);
+const accs = (list) => list.map((w) => [w.id, full(w) + ' · ' + money(bal(w), w.c)]);
 const payFrom = () => accs(wallets());
 const putTx = (id, t, old) => {
   write('m-' + mk(t.d), { tx: { [id]: { ...t, at: old?.at || Date.now() } } });
@@ -481,7 +482,7 @@ const A = {
       'Spent: ' + sum('out'), 'Income: ' + sum('in'), 'Paid to credits: ' + sum('pay'), '', 'Budgets (limits as set now)',
       ...budgets().map((b) => '- ' + one(b.n) + ': spent ' + money(spent(m, b.id)) + (b.l > 0 ? ' of ' + money(b.l) : ', no limit')), '', 'Regular payments',
       ...bills(m).map((b) => '- ' + one(b.n) + ': ' + money(b.a, b.c) + ', day ' + b.d + (b.sub ? ', subscription' : '') + (b.tx ? (b.tx.pre ? ', paid earlier' : ', paid') : ', not paid')), '', 'Balances today',
-      ...W().map((w) => '- ' + one(w.n) + ': ' + money(bal(w), w.c) + (w.sv ? ' (savings)' : '')), ...items(C.k).map((k) => '- ' + one(k.n) + ', still owed: ' + money(owed(k), k.c)), '', 'Every entry',
+      ...W().map((w) => '- ' + one(full(w)) + ': ' + money(bal(w), w.c) + (w.sv ? ' (savings)' : '')), ...items(C.k).map((k) => '- ' + one(k.n) + ', still owed: ' + money(owed(k), k.c)), '', 'Every entry',
       ...L.map((x) => '- ' + [x.d, kind[x.k], money(x.a, srcCur(x.w)), one(x.k === 'move' ? srcName(x.w) + ' to ' + srcName(x.to) : x.n), one(x.k === 'out' ? C.b?.[x.b]?.n || (x.r ? 'Regular payment' : 'Other') : ''), x.k === 'move' ? '' : one(srcName(x.w))].filter(Boolean).join(' | '))];
     return give(new File([lines.join('\n') + '\n'], 'my-money-' + m + '.txt', { type: 'text/plain' }));
   },
@@ -569,10 +570,12 @@ const A = {
   wallet: (id) => {
     const isNew = !id || id === '+', w = !isNew && { id, ...C.w[id] };
     ask({ title: w ? 'Change account' : id === '+' ? 'New savings' : 'New account',
-      fields: [{ k: 'n', l: 'Name', t: 'text', v: w?.n }, ...(w ? [] : [{ k: 'c', l: 'Currency', t: 'sel', o: CUR, v: 'EUR' }]), { k: 's', l: w ? 'Balance now, ' + SIGN[w.c] : 'Balance now', t: 'num', v: w ? bal(w) : '' }, { k: 'sv', l: 'This is savings, keep it separate', t: 'chk', v: w ? w.sv : id === '+' }],
+      fields: [{ k: 'n', l: 'Name', t: 'text', ph: id === '+' ? 'Saved euros' : '', v: w?.n }, ...(w ? [] : [{ k: 'c', l: 'Currency', t: 'sel', o: CUR, v: 'EUR' }]), { k: 's', l: w ? 'Balance now, ' + SIGN[w.c] : 'Balance now', t: 'num', v: w ? bal(w) : '' }, { k: 'sv', l: 'This is savings, keep it separate', t: 'chk', v: w ? w.sv : id === '+' }, { k: 'pl', l: 'Where it is', t: 'chips', o: ['Cash', 'Card', 'PayPal', 'Bank account', 'Other'].map((x) => [x, x]), v: w?.pl || '' }],
+      watch: (v, u) => u.show('pl', v.sv),
       save: (v) => {
-        if (!v.n) return 'Give it a name.'; if (v.s === null && ($('#f-s').value.trim() || w)) return 'Enter the balance as a number.';
-        cfg({ w: { [w ? id : newId()]: { n: v.n, s: r2((v.s || 0) - (w ? moved(id) : 0)), sv: v.sv ? 1 : 0, ...(w ? {} : { c: v.c, o: order(C.w) }) } } });
+        if (!v.n && v.sv) v.n = { EUR: 'Saved euros', UAH: 'Saved hryvnias', USD: 'Saved dollars' }[w ? w.c : v.c];
+        if (!v.n) return 'Give it a name.'; if (v.sv && !v.pl) return 'Choose where these savings are.'; if (v.s === null && ($('#f-s').value.trim() || w)) return 'Enter the balance as a number.';
+        cfg({ w: { [w ? id : newId()]: { n: v.n, s: r2((v.s || 0) - (w ? moved(id) : 0)), sv: v.sv ? 1 : 0, pl: v.sv ? v.pl : '', ...(w ? {} : { c: v.c, o: order(C.w) }) } } });
       }, del: w && (() => cfg({ w: { [id]: { x: 1 } } })) });
   },
   credit: (id) => {
@@ -658,7 +661,7 @@ document.addEventListener('submit', (e) => {
     e.target.dataset.sure = 1; err.textContent = 'Nothing is filled in yet. Tap Start again if you want to begin empty.'; err.hidden = false; return;
   }
   const w = {}, b = {}, k = {};
-  START_W.forEach(([n, c, sv], i) => { w['w' + i] = { n, c, sv: sv || 0, s: val('su-w' + i), o: i + 1 }; });
+  START_W.forEach(([n, c, sv], i) => { w['w' + i] = { n, c, sv: sv || 0, pl: sv ? 'Cash' : '', s: val('su-w' + i), o: i + 1 }; });
   START_B.forEach((n, i) => { b['b' + i] = { n, l: val('su-b' + i), nd: n === 'Subscriptions' ? 1 : 0, o: i + 1 }; });
   if (val('su-k')) k.k0 = { n: 'Credit card', c: 'UAH', t: val('su-k'), o: 1 };
   cfg({ v: 1, v0: today(), pd: [1, 15], rt: { UAH: val('su-uah'), USD: val('su-usd') }, w, b, k, r: {}, g: {} });
