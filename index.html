@@ -17,15 +17,15 @@
 @font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(onest-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(onest-cyrillic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(onest-cyrillic-ext.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
-:root{color-scheme:dark;--mute:#a3a3a8;--line:#242427;--card:#161618;--blue:#a9c7ff;--deep:#0a1424;--hot:#ffa071}
+:root{color-scheme:dark;--mute:#a3a3a8;--line:#242427;--card:#161618;--tint:#c3a6ff;--deep:#160c2e;--hot:#ffa071}
 *{box-sizing:border-box;min-width:0}
 html,body{background:#000}
 body{margin:0;color:#fff;font:16px/22px Onest,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
-#app{max-width:430px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:28px}
+#app{max-width:430px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:28px}
 h1,h2,p{margin:0}h2{font-size:20px;line-height:26px;font-weight:600}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
-a,.link{color:var(--blue);text-decoration:none}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+a,.link{color:var(--tint);text-decoration:none}
+:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 .mute{color:var(--mute);font-size:15px}.hot{color:var(--hot)}b{font-weight:500}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:56px;border-top:1px solid var(--line)}
 .top{display:flex;justify-content:space-between;align-items:center;min-height:44px}.top a,.link{display:inline-flex;align-items:center;min-height:44px}
@@ -33,22 +33,23 @@ a,.link{color:var(--blue);text-decoration:none}
 .big{font-size:clamp(44px,16vw,64px);line-height:1.08;font-weight:500;letter-spacing:-.04em;margin:6px 0 8px;overflow-wrap:anywhere}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .card{display:block;width:100%;background:var(--card);border-radius:20px;padding:16px 18px}
-.bar{height:10px;border-radius:5px;background:#2c2c30;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;border-radius:5px;background:var(--blue)}
+.bar{height:10px;border-radius:5px;background:#2c2c30;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;border-radius:5px;background:var(--tint)}
 .btn{display:block;width:100%;min-height:56px;border-radius:28px;background:#fff;color:#000;font-weight:600;font-size:17px;text-align:center}
 .btn.line{background:#000;color:#fff;border:1px solid #6b6b70}
 .panel{border:1px solid #2e2e33;border-radius:24px;padding:12px 18px 14px;background:#0b0b0d}.panel .card{background:#1a1a1d}.panel .head+.row,.panel .head+.stack{margin-top:0}
-.panel .head .ico{margin-right:-10px;color:var(--blue)}.panel.bad{border-color:#5a2a2d;background:#170b0c}.red{color:#ff8b8b}.panel.bad .row{border-color:#43201f}
+.panel .head .ico{margin-right:-10px;color:var(--tint)}.panel.bad{border-color:#5a2a2d;background:#170b0c}.red{color:#ff8b8b}.panel.bad .row{border-color:#43201f}
 .btn.line.red{color:#ff8b8b;border-color:#8a4a4c}.btn.fill-red{background:#ff8b8b;color:#2a0808}ul{margin:0;padding-left:20px}
 .foot{margin-top:auto}.top .ico,.ico{display:inline-grid;place-items:center;width:44px;height:44px;color:#fff}
-.sq{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:168px;padding:16px 10px;border-radius:28px;text-align:center;background:var(--card)}
-.sq.on{background:var(--blue);color:var(--deep)}.sq span{font-size:15px;line-height:20px}.sq b{font-weight:500;letter-spacing:-.04em;line-height:1.05;white-space:nowrap}
-.keys{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr);gap:12px}.keys>*{position:relative;display:grid;place-items:center;height:76px;border-radius:38px}
-.badge{position:absolute;top:8px;right:8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--hot);color:#1c0d05;font-size:13px;line-height:22px;font-weight:600;text-align:center}.stack{display:flex;flex-direction:column;gap:12px}
-.today{background:var(--blue);color:var(--deep);border-radius:28px;padding:22px 22px 10px}.today .n{font-size:80px;line-height:84px;font-weight:500;letter-spacing:-.04em;margin:4px 0 14px}
-.today .row{min-height:48px;border-color:#86a5df}.today p{padding-bottom:12px;font-size:15px}
+.hero{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:28px;text-align:center}.hero b{font-weight:500;letter-spacing:-.045em;line-height:1;white-space:nowrap}
+.hero .day{padding:12px 26px;border-radius:32px;background:#231a3a;color:var(--tint);font-size:34px}
+.dock{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:22px;margin:auto auto 0;padding:10px;border:1px solid #2e2e33;border-radius:46px;background:rgb(18 17 22/.94)}
+.dock>*{position:relative;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;color:#fff}.dock .in{background:#231a3a;color:var(--tint)}.dock .out{background:var(--tint);color:var(--deep)}
+.badge{position:absolute;top:4px;right:4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--hot);color:#1c0d05;font-size:13px;line-height:22px;font-weight:600;text-align:center}.stack{display:flex;flex-direction:column;gap:12px}
+.today{background:var(--tint);color:var(--deep);border-radius:28px;padding:22px 22px 10px}.today .n{font-size:80px;line-height:84px;font-weight:500;letter-spacing:-.04em;margin:4px 0 14px}
+.today .row{min-height:48px;border-color:#a183e0}.today p{padding-bottom:12px;font-size:15px}
 .tick{flex:none;width:52px;height:56px;margin-right:-8px;display:grid;place-items:center}
 .tick i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid #6b6b70}
-.tick[aria-checked=true] i{background:var(--blue);border-color:var(--blue)}.tick svg{display:none}.tick[aria-checked=true] svg{display:block}
+.tick[aria-checked=true] i{background:var(--tint);border-color:var(--tint)}.tick svg{display:none}.tick[aria-checked=true] svg{display:block}
 .tick:disabled{opacity:.35}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}.cal span{color:var(--mute);font-size:13px}
 .cal button{height:44px;border-radius:14px;text-align:center;font-weight:500;font-size:15px}
@@ -59,10 +60,10 @@ dialog::backdrop{background:rgb(0 0 0/.7)}
 form{display:flex;flex-direction:column;gap:16px}label{display:block}label>span{display:block;margin-bottom:6px;color:var(--mute);font-size:15px}
 input,select{width:100%;height:52px;padding:0 16px;border:1px solid #55555b;border-radius:16px;background:#000;color:#fff}
 input.amt{height:68px;font-size:32px;font-weight:500}
-.check{display:flex;align-items:center;gap:12px;min-height:44px}.check input{flex:none;width:26px;height:26px;accent-color:var(--blue)}.check span{margin:0;color:#fff}
+.check{display:flex;align-items:center;gap:12px;min-height:44px}.check input{flex:none;width:26px;height:26px;accent-color:var(--tint)}.check span{margin:0;color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{position:relative}.chips input{position:absolute;inset:0;opacity:0;height:100%}
 .chips span{display:flex;align-items:center;min-height:44px;margin:0;padding:0 16px;border:1px solid #55555b;border-radius:22px;color:#fff;font-size:16px}
-.chips input:checked+span{background:#fff;color:#000;border-color:#fff}.chips input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+.chips input:checked+span{background:#fff;color:#000;border-color:#fff}.chips input:focus-visible+span{outline:2px solid var(--tint);outline-offset:2px}
 fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:8px;color:var(--mute);font-size:15px}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:380px;width:calc(100% - 48px);padding:14px 18px;border-radius:18px;background:var(--hot);color:#1c0d05;font-weight:500;z-index:9}
 [hidden]{display:none!important}
@@ -107,7 +108,7 @@ const merge = (a, b) => { const o = { ...a }; for (const k in b) o[k] = b[k] && 
 /* ---------- storage: everything stays in this browser, on this device ---------- */
 const KEY = 'my-money';
 let docs = {}, broken = false;
-const toast = (t, good) => { const e = $('#toast'); e.textContent = t; e.style.background = good ? '#a9c7ff' : ''; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, 6000); };
+const toast = (t, good) => { const e = $('#toast'); e.textContent = t; e.style.background = good ? '#c3a6ff' : ''; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, 6000); };
 const readAll = () => {
   let raw = null;
   try { raw = localStorage.getItem(KEY); docs = raw ? JSON.parse(raw) : {}; broken = false; }
@@ -235,6 +236,7 @@ const view = () => location.hash.slice(1) || 'today';
 const back = (to = 'today') => `<a class="ico" style="margin-left:-9px" href="#${to}" aria-label="Back">${icon('back')}</a>`;
 const bar = (p, c) => `<div class="bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, p))}%${c ? ';background:' + c : ''}"></i></div>`;
 const V = {};
+const txName = (x) => x.k === 'move' ? srcName(x.w) + ' to ' + srcName(x.to) : x.n || (x.b && C.b?.[x.b]?.n) || 'Expense';
 const todo = () => {
   const t = today(), m = mk(t), prev = addM(m, -1), open = [...bills(m), ...bills(addM(m, 1))].filter((b) => !b.tx), late = open.filter((b) => b.due <= t);
   return { t, m, prev, open, late, soon: late.length ? late : open.filter((b) => b.due === open[0].due),
@@ -243,18 +245,19 @@ const todo = () => {
 };
 V.today = () => {
   const t = today(), m = mk(t), p = plan(), q = todo(), o = outlook(), n = q.late.length + q.rem.length + q.ripe.length + (q.old ? 1 : 0) + (canSuggest() ? 1 : 0), first = mName(addM(m, 1)) + ' 1';
-  const pay = payday(), isPay = (C.pd || [1, 15]).some((d) => billDate({ d }, m) === t), size = (x) => 'font-size:' + (x.length > 6 ? 'min(30px,7.5vw)' : x.length > 4 ? 'min(38px,9.6vw)' : 'min(54px,13.6vw)');
+  const pay = payday(), isPay = (C.pd || [1, 15]).some((d) => billDate({ d }, m) === t), size = (x) => 'font-size:' + (x.length > 6 ? 'min(68px,17vw)' : x.length > 4 ? 'min(84px,21vw)' : 'min(104px,26vw)');
+  const last = TX.filter((x) => !x.pre && x.m === m).sort((a, b) => b.at - a.at).slice(0, 5), when = (d) => days(d, t) === 0 ? 'Today' : days(d, t) === 1 ? 'Yesterday' : dName(d);
   const left = p && money(Math.round(p.month)), day = p && whole(p.day);
   return `<header class="top"><div><h1 style="font-size:26px;line-height:32px;font-weight:600">${dName(t)}</h1><p class="mute">${isPay ? 'Payday is today' : 'Payday in ' + plural(pay.left, 'day')}</p></div>${gear()}</header>
-  <div class="stack" style="margin:auto 0">
-  ${p ? `<section class="two"><button class="sq" data-a="living" aria-label="Budget left for ${mName(m)}, ${left}. Tap to change"><b class="${p.month < 0 ? 'hot' : ''}" style="${size(left)}">${left}</b></button>
-  <div class="sq on" role="img" aria-label="You can spend today: ${day}"><b style="${size(day)}">${day}</b></div></section>
-  ${p.rows.length ? `<section>${p.rows.map((c) => `<div class="row"><span>${esc(c.n)}</span><span>${c.sum > 0 ? '<b>' + money(c.sum) + '</b>' : `<span class="mute">${c.over ? 'Pause until ' + first : 'Done for today'}</span>`}</span></div>`).join('')}</section>` : ''}`
+  ${p ? `<section class="hero"><button data-a="living" aria-label="Budget left for ${mName(m)}, ${left}. Tap to change"><b class="${p.month < 0 ? 'hot' : ''}" style="${size(left)}">${left}</b></button>
+  <b class="day" role="img" aria-label="You can spend today: ${day}">${day}</b>
+  ${p.rows.length ? `<p class="mute">${p.rows.map((c) => esc(c.n) + ' ' + (c.sum > 0 ? money(c.sum) : c.over ? 'paused' : 'done')).join(' · ')}</p>` : ''}
+  ${o.end < 0 ? `<p class="hot" style="font-size:15px">${money(Math.round(-o.end))} short without new income</p>` : ''}</section>`
   : `<section class="today stack" style="padding-bottom:22px"><h2>How much do you want to live on in a month?</h2><p style="padding:0">Food, transport, fun. Without rent and other regular payments.</p><button class="btn" style="background:#000;color:#fff" data-a="living">Set the amount</button></section>`}
-  ${o.end < 0 ? `<p class="hot" style="text-align:center;font-size:15px">${money(Math.round(-o.end))} short without new income</p>` : ''}</div>
-  <nav class="keys"><button style="border:1px solid #6b6b70" data-a="income" aria-label="Add income">${icon('plus', 38, 2)}</button>
-  <a style="color:#fff" href="#overview" aria-label="All money and payments${n ? ', ' + plural(n, 'thing') + ' to do' : ''}">${icon('more', 34, 2)}${n ? `<span class="badge">${n}</span>` : ''}</a>
-  <button style="background:#fff;color:#000" data-a="expense" aria-label="Add expense">${icon('minus', 38, 2)}</button></nav>`;
+  ${last.length ? `<section>${last.map((x) => `<button class="row" style="min-height:62px" data-a="tx" data-v="${x.m}/${x.id}"><span>${esc(txName(x))}<span class="mute" style="display:block;font-size:14px">${esc(when(x.d))}</span></span><b style="${x.k === 'in' ? 'color:var(--tint)' : ''}">${x.k === 'in' ? '+' : x.k === 'move' ? '' : '−'}${money(x.a, srcCur(x.w))}</b></button>`).join('')}</section>` : ''}
+  <nav class="dock"><button class="in" data-a="income" aria-label="Add income">${icon('plus', 30, 2.2)}</button>
+  <a href="#overview" aria-label="All money and payments${n ? ', ' + plural(n, 'thing') + ' to do' : ''}">${icon('more', 28, 2)}${n ? `<span class="badge">${n}</span>` : ''}</a>
+  <button class="out" data-a="expense" aria-label="Add expense">${icon('minus', 30, 2.2)}</button></nav>`;
 };
 V.overview = () => {
   const { t, m, prev, late, soon, rem, ripe, old, sum } = todo(), o = outlook(), hold = spare(), pay = payday(), isPay = (C.pd || [1, 15]).some((d) => billDate({ d }, m) === t), run = streak().now;
@@ -286,12 +289,12 @@ const subs = () => {
 V.payments = () => {
   const m = mk(today()), now = bills(m), next = bills(addM(m, 1)), left = now.filter((b) => !b.tx), had = TX.some((t) => t.d < m) || (C.v0 || today()) < m + '-01';
   const line = (b, live) => `<div class="row" style="min-height:72px"><button style="flex:1;min-height:56px" data-a="bill" data-v="${b.id}"><span style="display:block;${b.tx ? 'color:var(--mute)' : ''}">${esc(b.n)}</span><span class="mute" style="font-size:14px">${b.tx?.pre ? 'paid earlier, no money taken' : 'from ' + esc(srcName(b.tx ? b.tx.w : b.w))}</span>${live && billErr?.id === b.id ? `<span class="hot" style="display:block;font-size:14px">${esc(billErr.t)}</span>` : ''}</button>
-  <b style="${b.tx ? 'color:var(--mute)' : ''}">${money(b.tx ? b.tx.ba : b.a, b.tx ? b.tx.bc : b.c)}</b><button class="tick" role="checkbox" aria-checked="${!!b.tx}" aria-label="${esc(b.n)} paid" data-a="tick" data-v="${b.id}" ${live ? '' : 'disabled'}><i><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#0a1424" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5l3.7 3.7 7.3-8"/></svg></i></button></div>`;
+  <b style="${b.tx ? 'color:var(--mute)' : ''}">${money(b.tx ? b.tx.ba : b.a, b.tx ? b.tx.bc : b.c)}</b><button class="tick" role="checkbox" aria-checked="${!!b.tx}" aria-label="${esc(b.n)} paid" data-a="tick" data-v="${b.id}" ${live ? '' : 'disabled'}><i><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#160c2e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5l3.7 3.7 7.3-8"/></svg></i></button></div>`;
   const group = (list, live) => [...new Set(list.map((b) => b.due))].map((d) => `<section><h2 style="margin-bottom:12px">${dName(d)}</h2>${list.filter((b) => b.due === d).map((b) => line(b, live)).join('')}</section>`).join('');
   const later = left.length ? next.filter((b) => !now.some((x) => x.id === b.id)) : next, showNext = later.length > 0, gone = TX.filter((t) => t.m === m && t.r && t.a > 0 && !t.ok && C.r?.[t.r]?.x);
   return `<header class="top">${back('overview')}<button class="ico" style="margin-right:-9px" data-a="bill" aria-label="Add payment">${icon('plus')}</button></header>
   <section aria-live="polite"><h1 class="mute" style="font-weight:400">On your accounts now</h1><div class="big">${money(total(wallets()))}</div><p class="mute">${now.length ? (left.length ? 'Still to pay in ' + mName(m) + ': ' + money(left.reduce((s, b) => s + eur(b.a, b.c), 0)) + '. ' + (now.length - left.length) + ' of ' + now.length + ' done' : 'Everything is paid for ' + mName(m)) : 'Nothing planned this month'}</p></section>
-  ${had ? `<div class="card" style="background:var(--blue);color:var(--deep);display:flex;justify-content:space-between;gap:12px;font-weight:500"><span>Left over from ${mName(addM(m, -1))}</span><span style="font-size:20px">${money(total(wallets(), m + '-01'))}</span></div>` : ''}
+  ${had ? `<div class="card" style="background:var(--tint);color:var(--deep);display:flex;justify-content:space-between;gap:12px;font-weight:500"><span>Left over from ${mName(addM(m, -1))}</span><span style="font-size:20px">${money(total(wallets(), m + '-01'))}</span></div>` : ''}
   ${group(now, true)}${showNext ? `<p class="mute">Next month. You can tick these from ${mName(addM(m, 1))} 1.</p>` + group(later, false) : ''}
   ${items(C.r).length ? '' : '<p class="mute">Add rent, subscriptions and other payments that repeat every month. Each one remembers the account it is paid from.</p>'}
   ${gone.length ? `<section><h2 style="margin-bottom:12px">Taken for deleted payments</h2>${gone.map((t) => `<button class="row" data-a="giveback" data-v="${m}/${t.id}"><span>${esc(t.n)}<span class="mute" style="display:block;font-size:14px">${money(t.a, srcCur(t.w))} from ${esc(srcName(t.w))}</span></span><span class="link">Check</span></button>`).join('')}</section>` : ''}${subs()}<section><h2 style="margin-bottom:12px">Money on accounts</h2><div class="two">${wallets().map((w) => `<div class="card" style="padding:12px 16px"><div class="mute" style="font-size:14px">${esc(w.n)}</div><b style="font-size:18px">${money(bal(w), w.c)}</b></div>`).join('')}</div></section>`;
@@ -312,7 +315,7 @@ V.history = () => {
   <section><h1 class="mute" style="font-weight:400">${m === now ? 'Spent so far' : 'Spent in ' + mName(m)}</h1><div class="big">${money(Math.round(spent(m)))}</div><p class="mute">Income ${money(Math.round(inc))}${pays ? ', paid to credits ' + money(Math.round(pays)) : ''}${lim ? '. Budgets add up to ' + money(lim) : ''}</p></section>
   <section class="two"><div class="card"><div style="font-size:32px;line-height:38px;font-weight:500">${free}</div><div class="mute">${free === 1 ? 'day' : 'days'} with no purchases</div></div><div class="card"><div style="font-size:32px;line-height:38px;font-weight:500">${money(Math.round(max))}</div><div class="mute">${max ? 'biggest day, ' + mName(m) + ' ' + top : 'biggest day'}</div></div>
   ${m === now ? `<div class="card"><div style="font-size:32px;line-height:38px;font-weight:500">${run.now}</div><div class="mute">${run.now === 1 ? 'day' : 'days'} in a row without purchases</div></div><div class="card"><div style="font-size:32px;line-height:38px;font-weight:500">${run.best}</div><div class="mute">your best run</div></div>` : ''}</section>
-  <section><h2 style="margin-bottom:12px">Day by day</h2><div class="cal">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => `<span>${d}</span>`).join('')}${'<div></div>'.repeat(pad)}${per.slice(1).map((s, i) => { const d = i + 1, fut = m === now && d > +t.slice(8), q = max ? s / max : 0; const c = !s ? (fut ? 'color:#77777d' : 'border:1px solid #4a4a50') : q < .25 ? 'background:#1f2c45' : q < .65 ? 'background:#45608f' : 'background:#a9c7ff;color:#0a1424'; return `<button style="${c}" data-a="day" data-v="${d}" aria-pressed="${d === pick}" aria-label="${mName(m)} ${d}, ${money(s)}" ${fut ? 'disabled' : ''}>${d}</button>`; }).join('')}</div><p class="mute" style="margin-top:12px">The brighter the day, the more you spent.</p></section>
+  <section><h2 style="margin-bottom:12px">Day by day</h2><div class="cal">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => `<span>${d}</span>`).join('')}${'<div></div>'.repeat(pad)}${per.slice(1).map((s, i) => { const d = i + 1, fut = m === now && d > +t.slice(8), q = max ? s / max : 0; const c = !s ? (fut ? 'color:#77777d' : 'border:1px solid #4a4a50') : q < .25 ? 'background:#2b2147' : q < .65 ? 'background:#60499c' : 'background:#c3a6ff;color:#160c2e'; return `<button style="${c}" data-a="day" data-v="${d}" aria-pressed="${d === pick}" aria-label="${mName(m)} ${d}, ${money(s)}" ${fut ? 'disabled' : ''}>${d}</button>`; }).join('')}</div><p class="mute" style="margin-top:12px">The brighter the day, the more you spent.</p></section>
   <section><div class="head"><h2>${dName(day)}</h2><b>${money(per[pick])}</b></div>${list.map((x) => `<button class="row" data-a="tx" data-v="${x.m}/${x.id}"><span>${esc(label(x))}<span class="mute" style="display:block;font-size:14px">${esc(sub(x))}</span></span><b>${x.k === 'in' ? '+' : ''}${money(x.a, x.k === 'in' || x.k === 'move' || x.k === 'pay' || x.k === 'out' ? srcCur(x.w) : 'EUR')}</b></button>`).join('') || '<p class="mute">Nothing on this day.</p>'}</section>
   ${L.length ? `<button class="btn line" data-a="report" data-v="${m}">Save ${mName(m)} to a file</button>` : ''}
   ${often.length ? `<section><h2 style="margin-bottom:12px">What you buy most often</h2>${often.map((o) => `<div class="row"><span>${esc(o.n)}</span><span><span class="mute" style="font-size:14px;margin-right:10px">${o.c} ${o.c === 1 ? 'time' : 'times'}</span><b>${money(o.e)}</b></span></div>`).join('')}</section>
@@ -347,7 +350,7 @@ V.wishes = () => {
   const l = wishes(), t = today(), no = Object.values(C.wi || {}).filter((w) => w?.no);
   return `<header class="top">${back('overview')}<button class="ico" style="margin-right:-9px" data-a="wish" aria-label="Add wish">${icon('plus')}</button></header>
   <section><h1 style="font-size:32px;line-height:38px;font-weight:500;letter-spacing:-.5px">Pause before you buy</h1><p class="mute" style="margin-top:8px">Put an expensive wish here. In a week the app asks if you still need it.</p></section>
-  ${no.length ? `<section class="card" style="background:var(--blue);color:var(--deep)"><div style="font-size:32px;line-height:38px;font-weight:500">${money(no.reduce((s, w) => s + w.a, 0))}</div><div>not spent on things you let go</div></section>` : ''}
+  ${no.length ? `<section class="card" style="background:var(--tint);color:var(--deep)"><div style="font-size:32px;line-height:38px;font-weight:500">${money(no.reduce((s, w) => s + w.a, 0))}</div><div>not spent on things you let go</div></section>` : ''}
   <section>${l.map((w) => { const left = 7 - days(w.d, t); return `<button class="row" style="min-height:72px" data-a="decide" data-v="${w.id}"><span>${esc(w.n)}<span class="mute" style="display:block;font-size:14px">${left > 0 ? plural(left, 'day') + ' to think' : 'Time to decide'}</span></span><b>${money(w.a)}</b></button>`; }).join('') || '<p class="mute">Nothing on pause.</p>'}</section>`;
 };
 V.credit = (id) => {
@@ -356,7 +359,7 @@ V.credit = (id) => {
   const o = owed(k), all = k.t + lent(k), list = TX.filter((t) => t.cr === id);
   return `<header class="top">${back('money')}<button class="link" data-a="credit" data-v="${id}">Change amount</button></header>
   <section><h1 class="mute" style="font-weight:400">${esc(k.n)}, left to repay</h1><div class="big ${o > 0 ? 'hot' : ''}">${money(o > 0 ? -o : 0, k.c)}</div>${bar(all ? paidTo(k) / all * 100 : 100, '#fff')}<p class="mute" style="margin-top:8px">${money(paidTo(k), k.c)} paid of ${money(all, k.c)}</p></section>
-  ${o > 0 ? `<button class="btn" data-a="pay" data-v="${id}">Add payment</button>` : `<section class="card stack" style="background:var(--blue);color:var(--deep)"><p style="font-weight:500">Paid off. You can close this credit and it will leave your screens.</p><button class="btn" style="background:#000;color:#fff" data-a="close" data-v="${id}">Close credit</button></section>`}
+  ${o > 0 ? `<button class="btn" data-a="pay" data-v="${id}">Add payment</button>` : `<section class="card stack" style="background:var(--tint);color:var(--deep)"><p style="font-weight:500">Paid off. You can close this credit and it will leave your screens.</p><button class="btn" style="background:#000;color:#fff" data-a="close" data-v="${id}">Close credit</button></section>`}
   <section><h2 style="margin-bottom:12px">Payments</h2>${list.map((t) => `<button class="row" data-a="tx" data-v="${t.m}/${t.id}"><span>${dName(t.d)}<span class="mute" style="margin-left:10px;font-size:14px">${esc(srcName(t.w))}</span></span><b>${money(t.ca, k.c)}</b></button>`).join('') || '<p class="mute">No payments yet.</p>'}</section>`;
 };
 /* First start */
