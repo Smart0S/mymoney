@@ -260,7 +260,7 @@ V.money = () => {
   <section><div class="head"><h2>Saving for</h2><button class="link" data-a="goal">Add</button></div><div class="stack">${items(C.g).map((g) => { const w = C.w?.[g.w], got = w ? conv(bal({ id: g.w, ...w }), w.c, g.c) : 0; return `<button style="width:100%;min-height:44px" data-a="goal" data-v="${g.id}"><span style="display:flex;justify-content:space-between;gap:12px"><span>${esc(g.n)}</span><span><b>${money(got, g.c)}</b><span class="mute" style="font-size:14px;margin-left:8px">of ${money(g.t, g.c)}</span></span></span>${bar(got / g.t * 100, '#fff')}</button>`; }).join('') || '<p class="mute">Add a goal and see how close you are.</p>'}</div></section>
   <section><div class="head"><h2>Reminders</h2><button class="link" data-a="reminder">Add</button></div>${items(C.rm).map((x) => `<button class="row" data-a="reminder" data-v="${x.id}"><span>${esc(x.n)}</span><span class="mute">day ${x.d}</span></button>`).join('') || '<p class="mute">Write your own, and it shows on the first screen on the day you choose.</p>'}</section>
   <section><h2 style="margin-bottom:12px">Your data</h2><button class="row" data-a="backup"><span>Save a copy to a file<span class="mute" style="display:block;font-size:14px">${C.bk ? 'Last copy: ' + dName(C.bk) : 'Everything lives only on this phone'}</span></span><span class="link">Save</span></button><button class="row" data-a="restore"><span>Restore from a copy</span><span class="link">Choose</span></button></section>
-  <section><h2 style="margin-bottom:12px">Other settings</h2><button class="row" data-a="basics"><span>Paydays, saving share, rates</span><span class="link">Change</span></button><button class="row" data-a="clear"><span>Clear history, keep balances</span><span class="link">Clear</span></button></section>`;
+  <section><h2 style="margin-bottom:12px">Other settings</h2><button class="row" data-a="basics"><span>Paydays, saving share, rates</span><span class="link">Change</span></button><button class="row" data-a="clear"><span>Clear history, keep balances</span><span class="link">Clear</span></button><button class="row" data-a="reset"><span>Delete everything and set up again</span><span class="link">Start over</span></button></section>`;
 };
 const wishes = () => items(C.wi);
 V.wishes = () => {
@@ -512,6 +512,8 @@ const A = {
       const patch = { cut: Date.now(), v0: today(), w: map(C.w, (w) => ({ s: bal(w) })), k: map(C.k, (k) => ({ t: owed(k) })) }, gone = months.map((d) => [d, { tx: Object.fromEntries(Object.keys(docs[d].tx || {}).map((id) => [id, null])) }]);
       cfg(patch); gone.forEach(([d, p]) => write(d, p));
     } }),
+  reset: () => ask({ title: 'Start over?', note: 'Everything in the app will be deleted for good: accounts, budgets, payments and history. If you may need it, save a copy first in Your data.', delText: 'Delete everything',
+    del: () => { if (store({})) { shown = null; location.hash = 'today'; render(); } } }),
   tx: (v) => {
     const [m, id] = v.split('/'), t = TX.find((x) => x.m === m && x.id === id); if (!t) return;
     if (!t.r && (t.k === 'in' || t.k === 'out')) return entry(t.k, t);
@@ -525,12 +527,23 @@ document.addEventListener('submit', (e) => {
   const bad = [...e.target.querySelectorAll('input')].find((i) => i.value.trim() && (num(i.value) === null || num(i.value) < 0)), err = $('#su-err');
   const val = (id) => num($('#' + id).value) || 0;
   if (bad || !val('su-uah') || !val('su-usd')) { err.textContent = bad ? '“' + bad.value + '” is not an amount.' : 'Enter both exchange rates.'; err.hidden = false; (bad || $('#su-uah')).focus(); return; }
+  if (![...e.target.querySelectorAll('input:not(#su-uah,#su-usd)')].some((i) => i.value.trim()) && !e.target.dataset.sure) {
+    e.target.dataset.sure = 1; err.textContent = 'Nothing is filled in yet. Tap Start again if you want to begin empty.'; err.hidden = false; return;
+  }
   const w = {}, b = {}, k = {};
   START_W.forEach(([n, c, sv], i) => { w['w' + i] = { n, c, sv: sv || 0, s: val('su-w' + i), o: i + 1 }; });
   START_B.forEach((n, i) => { b['b' + i] = { n, l: val('su-b' + i), nd: n === 'Subscriptions' ? 1 : 0, o: i + 1 }; });
   if (val('su-k')) k.k0 = { n: 'Credit card', c: 'UAH', t: val('su-k'), o: 1 };
   cfg({ v: 1, v0: today(), pd: [1, 15], rt: { UAH: val('su-uah'), USD: val('su-usd') }, w, b, k, r: {}, g: {} });
 });
+// The return key goes to the next field instead of finishing the set-up
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || !e.target.matches?.('#setup input')) return;
+  e.preventDefault();
+  const all = [...document.querySelectorAll('#setup input')], to = all[all.indexOf(e.target) + 1];
+  if (to) to.focus(); else e.target.blur();
+});
+document.addEventListener('input', (e) => { const f = e.target.closest?.('#setup'); if (f) { delete f.dataset.sure; $('#su-err').hidden = true; } });
 addEventListener('hashchange', () => { billErr = null; if (view() !== 'history') hist = { m: null, d: null }; render(); });
 let seen = today(); const tickDay = () => { if (today() !== seen) { seen = today(); if (C?.v) render(); } };
 document.addEventListener('visibilitychange', tickDay); setInterval(tickDay, 60000);
