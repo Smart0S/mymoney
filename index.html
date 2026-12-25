@@ -42,12 +42,12 @@ a,.link{color:var(--tint);text-decoration:none}
 .foot{margin-top:auto}.top .ico,.ico{display:inline-grid;place-items:center;width:44px;height:44px;color:#fff}
 .hero{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:28px;text-align:center}.hero b{font-weight:500;letter-spacing:-.045em;line-height:1;white-space:nowrap}
 .hero .day{padding:13px 32px 15px;border-radius:40px;background:#231a3a;color:var(--tint);font-size:46px}
-.home{height:max(var(--h),620px);gap:22px!important}.home .hero{padding-top:14px}
+.home{height:max(var(--h),620px);padding-bottom:max(12px,calc(env(safe-area-inset-bottom) - 14px))!important;gap:22px!important}.home .hero{padding-top:14px}
 .mid{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px}.log{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:1px solid #2e2e33;border-radius:24px;padding:4px 16px;background:#0b0b0d}
 .log .swipe .row{background:#0b0b0d}.log .swipe:first-child .row{border-top-color:transparent}
-.side{display:flex;flex-direction:column;align-items:center;flex:none;margin:auto 0 0 auto}.side{gap:10px}.side a{position:relative;display:grid;place-items:center;width:48px;height:48px}
+.side{display:flex;flex-direction:column;align-items:center;flex:none;margin:auto 0 0 auto}.side{gap:4px;margin-right:-8px!important}.side a{position:relative;display:grid;place-items:center;width:48px;height:48px}
 .dock{flex:none;display:flex;justify-content:center;gap:12px}.dock button{display:grid;place-items:center;width:76px;height:56px}
-.dock button,.side a:not(.neon){border:1px solid #4b3a78;border-radius:28px;background:#110c1e;color:#ad8ff0}.dock button:active,.side a:active{background:#231a3a}.neon{width:52px!important}
+.dock button,.side a{color:#b796ff}.dock svg,.side svg{filter:drop-shadow(0 0 5px rgb(150 110 255/.4))}.side .stop{color:#ff6474}.side .stop svg{filter:drop-shadow(0 0 5px rgb(255 70 90/.4))}.dock button:active,.side a:active{opacity:.55}
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.tri button{display:grid;justify-items:center;align-content:center;gap:8px;min-height:132px;border:1px solid #2e2e33;border-radius:26px;background:#121214}.tri button:active{background:#231a3a}
 .tri b{font-size:24px;line-height:28px}.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:74px;margin-top:14px;text-align:center;color:var(--mute);font-size:13px;line-height:18px}.week i{display:block;border-radius:6px;background:var(--tint)}
 .swipe{position:relative;overflow:hidden}.swipe .under{position:absolute;inset:1px 0 0;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;background:#ff8b8b;color:#2a0808;font-weight:600;visibility:hidden}
@@ -67,6 +67,7 @@ a,.link{color:var(--tint);text-decoration:none}
 dialog{position:fixed;top:0;bottom:auto;left:0;width:100%;max-width:none;height:var(--h);max-height:none;margin:0;border:0;padding:0;background:rgb(0 0 0/.7);color:#fff;overflow:hidden}dialog[open]{display:flex;flex-direction:column;justify-content:flex-end;align-items:center}dialog::backdrop{background:transparent}
 dialog>form{width:100%;max-width:430px;max-height:calc(var(--h)*.88);padding:20px 24px calc(20px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:#161618;overflow:hidden auto;overscroll-behavior:contain}dialog>form>*{flex:none}
 @media(min-width:600px){dialog[open]{justify-content:center}dialog>form{border-radius:28px}}
+.when{position:relative;display:inline-flex;align-items:center;min-height:44px;color:var(--tint)}.when>span{margin:0;color:inherit}.when input{position:absolute;inset:0;width:100%;height:100%;padding:0;opacity:0;cursor:pointer}.when:focus-within{outline:2px solid var(--tint);border-radius:8px}
 form{display:flex;flex-direction:column;gap:16px}label{display:block}label>span{display:block;margin-bottom:6px;color:var(--mute);font-size:15px}
 input,select{width:100%;height:52px;padding:0 16px;border:1px solid #55555b;border-radius:16px;background:#000;color:#fff}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}input::-webkit-date-and-time-value{text-align:left;margin:0}
@@ -92,7 +93,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:8px;color:va
 // An app opened from the home screen fills the whole screen, so its real height is known.
 const fit = () => {
   const alone = navigator.standalone === true, tall = matchMedia('(orientation:portrait)').matches;
-  document.documentElement.style.setProperty('--h', alone && tall && screen.height > innerHeight && screen.height - innerHeight < 120 ? screen.height + 'px' : '100dvh');
+  document.documentElement.style.setProperty('--h', alone && tall && Math.abs(screen.width - innerWidth) < 2 ? screen.height + 'px' : '100dvh');
 };
 fit(); for (const e of ['resize', 'orientationchange', 'pageshow']) addEventListener(e, fit);
 const $ = (s, r = document) => r.querySelector(s);
@@ -125,7 +126,7 @@ const merge = (a, b) => { const o = { ...a }; for (const k in b) o[k] = b[k] && 
 
 /* ---------- languages: the app is written in English; Russian is laid over it as the page changes ---------- */
 const RU = {
-'Settings':'Настройки','Back':'Назад','Close':'Закрыть','Save':'Сохранить','Today':'Сегодня','Yesterday':'Вчера','Expense':'Расход','Deleted account':'Удалённый счёт','Set':'Задать','Look':'Открыть','Open':'Открыть','Move':'Перевести','Payments':'Платежи','History':'История','Wishes':'Желания','Decide':'Решить','Check':'Проверить','Other':'Другое','Moved':'Перевод','Change':'Изменить','Set up':'Настроить','Choose':'Выбрать','Delete':'Удалить','Add':'Добавить','Start':'Начать','Continue':'Дальше','No':'Нет','Name':'Название','Amount':'Сумма','Currency':'Валюта','Date':'Дата','From':'Откуда','To':'Куда','Income':'Доход','Reached':'Накоплено',
+'Settings':'Настройки','Back':'Назад','Close':'Закрыть','Save':'Сохранить','Today':'Сегодня','Yesterday':'Вчера','Expense':'Расход','Deleted account':'Удалённый счёт','Set':'Задать','Look':'Открыть','Open':'Открыть','Move':'Перевести','Payments':'Платежи','History':'История','Wishes':'Желания','Decide':'Решить','Check':'Проверить','Other':'Другое','Moved':'Перевод','Change':'Изменить','Set up':'Настроить','Choose':'Выбрать','Delete':'Удалить','Add':'Добавить','Start':'Начать','Continue':'Дальше','No':'Нет','Name':'Название','Amount':'Сумма','Currency':'Валюта','Date':'Дата','Choose a date':'Выбери дату','From':'Откуда','To':'Куда','Income':'Доход','Reached':'Накоплено',
 'Euro €':'Евро €','Hryvnia ₴':'Гривна ₴','US dollar $':'Доллар $',
 'Euro card':'Евровая карта','Hryvnia card':'Гривневая карта','Cash':'Наличные','Card':'Карта','Bank account':'Банковский счёт','Saved dollars':'Отложенные доллары','Saved euros':'Отложенные евро','Saved hryvnias':'Отложенные гривны','Food':'Еда','Home':'Дом','Transport':'Транспорт','Fun':'Развлечения','Subscriptions':'Подписки','Credit card':'Кредитка','Regular payments':'Регулярные платежи','Regular payment':'Регулярный платёж','Salary':'Зарплата','Job center':'Джоб-центр','Other income':'Другой доход','Groceries':'Продукты','Vacation':'Отпуск','Headphones':'Наушники','Rent':'Аренда','Electricity':'Электричество','Internet':'Интернет',
 'That was not saved: the phone did not allow it. Private mode or full storage can cause this.':'Не сохранилось: телефон не разрешил. Так бывает в приватном режиме или когда закончилась память.',
@@ -321,11 +322,10 @@ const tip = () => {
 let hist = { m: null, d: null }, billErr = null;
 const PATH = {
   gear: '<path fill="currentColor" fill-rule="evenodd" stroke-width="2" d="M10.24 5.12L10.52 2.52L13.48 2.52L13.76 5.12A7.1 7.1 0 0 1 15.62 5.89L17.66 4.25L19.75 6.34L18.11 8.38A7.1 7.1 0 0 1 18.88 10.24L21.48 10.52L21.48 13.48L18.88 13.76A7.1 7.1 0 0 1 18.11 15.62L19.75 17.66L17.66 19.75L15.62 18.11A7.1 7.1 0 0 1 13.76 18.88L13.48 21.48L10.52 21.48L10.24 18.88A7.1 7.1 0 0 1 8.38 18.11L6.34 19.75L4.25 17.66L5.89 15.62A7.1 7.1 0 0 1 5.12 13.76L2.52 13.48L2.52 10.52L5.12 10.24A7.1 7.1 0 0 1 5.89 8.38L4.25 6.34L6.34 4.25L8.38 5.89A7.1 7.1 0 0 1 10.24 5.12ZM15.9 12a3.9 3.9 0 1 0-7.800 0a3.9 3.9 0 1 0 7.800 0Z"/>',
+  stop: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 1.500a10.500 10.500 0 1 0 0 21a10.500 10.500 0 1 0 0-21ZM7.200 10.200H16.800a1.800 1.800 0 0 1 0 3.600H7.200a1.800 1.800 0 0 1 0-3.600Z"/>',
   back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', more: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   plus: '<path d="M12 4v16M4 12h16"/>', minus: '<path d="M4 12h16"/>', swap: '<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>'
 };
-// Neon tubes: a pale core, a red tube and a soft glow around it
-const stopSign = '<svg width="52" height="52" viewBox="0 0 60 60" fill="none" stroke-linecap="round" aria-hidden="true"><g stroke="#ff2d3f" stroke-opacity=".05" stroke-width="19"><circle cx="30" cy="30" r="17.5"/><path d="M22.5 30h15"/></g><g stroke="#ff2d3f" stroke-opacity=".08" stroke-width="14"><circle cx="30" cy="30" r="17.5"/><path d="M22.5 30h15"/></g><g stroke="#ff2d3f" stroke-opacity=".13" stroke-width="10"><circle cx="30" cy="30" r="17.5"/><path d="M22.5 30h15"/></g><g stroke="#ff3b4c" stroke-opacity=".3" stroke-width="6.5"><circle cx="30" cy="30" r="17.5"/><path d="M22.5 30h15"/></g><g stroke="#ff4d5c" stroke-opacity="1" stroke-width="3.6"><circle cx="30" cy="30" r="17.5"/><path d="M22.5 30h15"/></g><g stroke="#ffc9cc" stroke-opacity=".95" stroke-width="1.3"><circle cx="30" cy="30" r="17.5"/><path d="M22.5 30h15"/></g></svg>';
 const HAB = {
   cig: { n: 'Cigarettes', svg: '<g fill="none" stroke="#b9b9be" stroke-width="2.4" stroke-linecap="round"><path d="M39 23c0-4-5-4-5-8s4-4 4-8M44 23c0-6-4-6-4-9"/></g><rect x="3" y="29" width="13" height="9" rx="1.5" fill="#e39a4f"/><path d="M16 29h23v9H16z" fill="#f4f4f5"/><path d="M39 29h4a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 43 38h-4z" fill="#ff6b4a"/>' },
   beer: { n: 'Alcohol', svg: '<path d="M33 20h5a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5h-5" fill="none" stroke="#f4f4f5" stroke-width="3.4"/><path d="M9 16h25v24a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4z" fill="#f2b233"/><path d="M15.5 25v12M21.5 25v12M27.5 25v12" stroke="#c98212" stroke-width="2.6" stroke-linecap="round"/><path d="M8 20a5.5 5.5 0 0 1 3-10 7 7 0 0 1 12.500-3A6 6 0 0 1 33 11a5 5 0 0 1 1.500 9.500c-2 .8-3.500-.5-5-.5s-3 1.500-5.500 1.500S20 20 18 20s-3 2.500-5.500 2.500S9.500 21 8 20z" fill="#f4f4f5"/>' },
@@ -338,6 +338,8 @@ const back = (to = 'today') => `<a class="ico" style="margin-left:-9px" href="#$
 const bar = (p, c) => `<div class="bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, p))}%${c ? ';background:' + c : ''}"></i></div>`;
 const V = {};
 const txName = (x) => x.k === 'move' ? srcName(x.w) + ' to ' + srcName(x.to) : x.n || (x.b && C.b?.[x.b]?.n) || 'Expense';
+const timeOf = (x) => { const d = new Date(x.at); return x.at && d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) === x.d ? p2(d.getHours()) + ':' + p2(d.getMinutes()) : ''; };
+const withTime = (a, x) => a + (timeOf(x) ? ', ' + timeOf(x) : '');
 const sumText = (x) => money(x.a, srcCur(x.w)) + (x.k === 'move' && srcCur(x.w) !== srcCur(x.to) ? ' → ' + money(x.ta, srcCur(x.to)) : '');
 const todo = () => {
   const t = today(), m = mk(t), prev = addM(m, -1), open = [...bills(m), ...bills(addM(m, 1))].filter((b) => !b.tx), late = open.filter((b) => b.due <= t);
@@ -356,13 +358,13 @@ V.today = () => {
   ${p.rows.length ? `<p class="mute">${p.rows.map((c) => esc(c.n) + ' ' + (c.sum > 0 ? money(c.sum) : c.over ? 'paused' : 'done')).join(' · ')}</p>` : ''}
   ${o.end < 0 ? `<p class="hot" style="font-size:15px">${money(Math.round(-o.end))} short without new income</p>` : ''}</section>`
   : `<section class="today stack" style="padding-bottom:22px"><h2>How much do you want to live on in a month?</h2><p style="padding:0">Food, transport, fun. Without rent and other regular payments.</p><button class="btn" style="background:#000;color:#fff" data-a="living">Set the amount</button></section>`}
-  <div class="mid">${last.length ? `<section class="log" tabindex="0" aria-label="This month">${last.map((x) => `<div class="swipe"><div class="under" aria-hidden="true">Delete</div><button class="row" style="min-height:62px" data-a="tx" data-v="${x.m}/${x.id}"><span>${esc(txName(x))}<span class="mute" style="display:block;font-size:14px">${esc(when(x.d))}</span></span><b style="${x.k === 'in' ? 'color:var(--tint)' : ''}">${x.k === 'in' ? '+' : x.k === 'move' ? '' : '−'}${sumText(x)}</b></button></div>`).join('')}</section>` : ''}
-  <div class="side"><a href="#options" aria-label="Settings">${icon('gear', 26, 2)}</a>
-  <a href="#overview" aria-label="All money and payments${n ? ', ' + plural(n, 'thing') + ' to do' : ''}">${icon('more', 26, 2.8)}${n ? `<span class="badge">${n}</span>` : ''}</a>
-  <a class="neon" href="#habits" aria-label="Bad habits">${stopSign}</a></div></div>
-  <nav class="dock"><button data-a="income" aria-label="Add income">${icon('plus', 30, 2.8)}</button>
-  <button data-a="move" aria-label="Move money">${icon('swap', 29, 2.5)}</button>
-  <button data-a="expense" aria-label="Add expense">${icon('minus', 30, 2.8)}</button></nav>`;
+  <div class="mid">${last.length ? `<section class="log" tabindex="0" aria-label="This month">${last.map((x) => `<div class="swipe"><div class="under" aria-hidden="true">Delete</div><button class="row" style="min-height:62px" data-a="tx" data-v="${x.m}/${x.id}"><span>${esc(txName(x))}<span class="mute" style="display:block;font-size:14px">${esc(withTime(when(x.d), x))}</span></span><b style="${x.k === 'in' ? 'color:var(--tint)' : ''}">${x.k === 'in' ? '+' : x.k === 'move' ? '' : '−'}${sumText(x)}</b></button></div>`).join('')}</section>` : ''}
+  <div class="side"><a href="#options" aria-label="Settings">${icon('gear', 28, 2)}</a>
+  <a href="#overview" aria-label="All money and payments${n ? ', ' + plural(n, 'thing') + ' to do' : ''}">${icon('more', 29, 2.8)}${n ? `<span class="badge">${n}</span>` : ''}</a>
+  <a class="stop" href="#habits" aria-label="Bad habits">${icon('stop', 28, 2)}</a></div></div>
+  <nav class="dock"><button data-a="income" aria-label="Add income">${icon('plus', 36, 2.8)}</button>
+  <button data-a="move" aria-label="Move money">${icon('swap', 35, 2.5)}</button>
+  <button data-a="expense" aria-label="Add expense">${icon('minus', 36, 2.8)}</button></nav>`;
 };
 V.overview = () => {
   const { t, m, prev, late, soon, rem, ripe, old, sum } = todo(), o = outlook(), hold = spare(), run = streak().now;
@@ -422,7 +424,7 @@ V.history = () => {
   <section class="two"><div class="card"><div style="font-size:32px;line-height:38px;font-weight:500">${free}</div><div class="mute">${free === 1 ? 'day' : 'days'} with no purchases</div></div><div class="card"><div style="font-size:32px;line-height:38px;font-weight:500">${money(Math.round(max))}</div><div class="mute">${max ? 'biggest day, ' + mName(m) + ' ' + top : 'biggest day'}</div></div>
   ${m === now ? `<div class="card"><div style="font-size:32px;line-height:38px;font-weight:500">${run.now}</div><div class="mute">${run.now === 1 ? 'day' : 'days'} in a row without purchases</div></div><div class="card"><div style="font-size:32px;line-height:38px;font-weight:500">${run.best}</div><div class="mute">your best run</div></div>` : ''}</section>
   <section><h2 style="margin-bottom:12px">Day by day</h2><div class="cal">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => `<span>${d}</span>`).join('')}${'<div></div>'.repeat(pad)}${per.slice(1).map((s, i) => { const d = i + 1, fut = m === now && d > +t.slice(8), q = max ? s / max : 0; const c = !s ? (fut ? 'color:#77777d' : 'border:1px solid #4a4a50') : q < .25 ? 'background:#2b2147' : q < .65 ? 'background:#60499c' : 'background:#c3a6ff;color:#160c2e'; return `<button style="${c}" data-a="day" data-v="${d}" aria-pressed="${d === pick}" aria-label="${mName(m)} ${d}, ${money(s)}" ${fut ? 'disabled' : ''}>${d}</button>`; }).join('')}</div><p class="mute" style="margin-top:12px">The brighter the day, the more you spent.</p></section>
-  <section><div class="head"><h2>${dName(day)}</h2><b>${money(per[pick])}</b></div>${list.map((x) => `<div class="swipe"><div class="under" aria-hidden="true">Delete</div><button class="row" data-a="tx" data-v="${x.m}/${x.id}"><span>${esc(label(x))}<span class="mute" style="display:block;font-size:14px">${esc(sub(x))}</span></span><b>${x.k === 'in' ? '+' : ''}${sumText(x)}</b></button></div>`).join('') || '<p class="mute">Nothing on this day.</p>'}</section>
+  <section><div class="head"><h2>${dName(day)}</h2><b>${money(per[pick])}</b></div>${list.map((x) => `<div class="swipe"><div class="under" aria-hidden="true">Delete</div><button class="row" data-a="tx" data-v="${x.m}/${x.id}"><span>${esc(label(x))}<span class="mute" style="display:block;font-size:14px">${esc(withTime(sub(x), x))}</span></span><b>${x.k === 'in' ? '+' : ''}${sumText(x)}</b></button></div>`).join('') || '<p class="mute">Nothing on this day.</p>'}</section>
   ${L.length ? `<button class="btn line" data-a="report" data-v="${m}">Save ${mName(m)} to a file</button>` : ''}
   ${often.length ? `<section><h2 style="margin-bottom:12px">What you buy most often</h2>${often.map((o) => `<div class="row"><span>${esc(o.n)}</span><span><span class="mute" style="font-size:14px;margin-right:10px">${o.c} ${o.c === 1 ? 'time' : 'times'}</span><b>${money(o.e)}</b></span></div>`).join('')}</section>
   <section class="stack"><h2>Where it went</h2>${cats.map((c) => `<div><div style="display:flex;justify-content:space-between;gap:12px"><span>${esc(c.n)}</span><b>${money(c.e)}</b></div>${bar(c.e / cats[0].e * 100)}</div>`).join('')}</section>` : ''}`;
@@ -535,12 +537,18 @@ const field = (f) => {
 };
 // save(values) returns an error text, or nothing when it is done
 const ask = ({ title, note, fields = [], save, ok = 'Save', del, delText = 'Delete', delOnce, red, extra = '', watch }) => {
-  sheet.innerHTML = `<form novalidate><div class="head" style="margin:0"><h2 id="sheet-title">${esc(title)}</h2><button type="button" class="ico" style="margin-right:-9px" data-x aria-label="Close">${icon('close')}</button></div>${note ? `<p class="mute">${esc(note)}</p>` : ''}${extra}${fields.map(field).join('')}<p class="hot" role="alert" hidden></p>${save ? `<button class="btn">${esc(ok)}</button>` : ''}${del ? `<button type="button" class="btn ${red === 2 ? 'fill-red' : 'line ' + (red ? 'red' : delOnce ? '' : 'hot')}" data-del>${esc(delText)}</button>` : ''}</form>`;
+  const when = fields.find((f) => f.t === 'date');
+  sheet.innerHTML = `<form novalidate><div class="head" style="margin:0"><div style="display:flex;flex-wrap:wrap;align-items:center;column-gap:12px"><h2 id="sheet-title">${esc(title)}</h2>${when ? `<label class="when" data-f="${when.k}"><span></span><input type="date" name="${when.k}" id="f-${when.k}" aria-label="${esc(when.l)}" max="${today()}" value="${esc(when.v)}"></label>` : ''}</div><button type="button" class="ico" style="margin-right:-9px" data-x aria-label="Close">${icon('close')}</button></div>${note ? `<p class="mute">${esc(note)}</p>` : ''}${extra}${fields.filter((f) => f !== when).map(field).join('')}<p class="hot" role="alert" hidden></p>${save ? `<button class="btn">${esc(ok)}</button>` : ''}${del ? `<button type="button" class="btn ${red === 2 ? 'fill-red' : 'line ' + (red ? 'red' : delOnce ? '' : 'hot')}" data-del>${esc(delText)}</button>` : ''}</form>`;
   const form = $('form', sheet), err = $('[role=alert]', form);
   fields.forEach((f) => { if (f.list) form.elements[f.k].setAttribute('list', 'f-' + f.k + '-l'); });
   const read = () => Object.fromEntries(fields.map((f) => { const e = form.elements[f.k]; return [f.k, f.t === 'chk' ? e.checked : f.t === 'num' ? num(e.value) : e.value.trim()]; }));
   const label = (k, t) => { $(`[data-f="${k}"]>span`, form).textContent = t; }, show = (k, on) => { $(`[data-f="${k}"]`, form).hidden = !on; };
   const run = (e) => watch?.(read(), { label, show, form, by: e?.target?.name });
+  if (when) {
+    const e = form.elements[when.k], out = $('.when>span', form);
+    const tell = () => { const v = e.value; out.textContent = okDate(v) ? dName(v) + (v === when.v && when.time ? ', ' + when.time : '') : 'Choose a date'; };
+    tell(); e.addEventListener('input', tell); e.addEventListener('click', () => { try { e.showPicker?.(); } catch (x) { /* the phone opens it itself */ } });
+  }
   form.oninput = (e) => { err.hidden = true; run(e); };
   form.onsubmit = (e) => { e.preventDefault(); if (!save) return; const bad = save(read()); if (bad) { err.textContent = bad; err.hidden = false; } else sheet.close(); };
   const use = $('[data-use]', form);
@@ -574,7 +582,7 @@ const entry = (kind, old, pre) => {
       ...(out ? [{ k: 'b', l: 'What for', t: 'chips', o: cats, v: old ? old.b || '' : cats[0][0] }] : []),
       { k: 'w', l: out ? 'Pay from' : 'Goes to', t: 'sel', o: from, v: old?.w || (out ? lastFrom() : from[0][0]) },
       out ? { k: 'n', l: 'What you bought', t: 'text', ph: 'Groceries', v: old?.n ?? pre?.n, list: recent('out') } : { k: 'n', l: 'Where from', t: 'chips', o: [['Salary', 'Salary'], ['Job center', 'Job center'], ['Other income', 'Other']], v: old?.n || 'Salary' },
-      { k: 'd', l: 'Date', t: 'date', v: old?.d || today() }],
+      { k: 'd', l: 'Date', t: 'date', v: old?.d || today(), time: old ? timeOf(old) : clock() }],
     watch: (v, u) => {
       const c = srcCur(v.w), put = !out && !old && v.a > 0 && !C.w[v.w]?.sv ? Math.min(v.a, r2(conv(spare(eur(v.a, c)) - (living() === null ? spare() : 0), 'EUR', c))) : 0;
       u.label('a', 'Amount, ' + SIGN[c] + (put ? ' · save ' + money(put, c) + (living() === null ? ', live on ' + money(v.a - put, c) : '') : ''));
@@ -616,7 +624,7 @@ const payCredit = (id, old) => {
   const last = TX.find((t) => t.cr === id)?.w;
   const due = r2(owed(k) + (old?.ca || 0));
   ask({ title: 'Payment to ' + k.n, note: money(due, k.c) + ' left to repay', ok: old ? 'Save' : 'Add payment',
-    fields: [{ k: 'a', l: 'Amount, ' + SIGN[k.c], t: 'num', big: 1, v: old?.ca }, { k: 'w', l: 'Pay from', t: 'sel', o: payFrom(), v: old?.w || (w.some((x) => x.id === last) ? last : w[0].id) }, { k: 'd', l: 'Date', t: 'date', v: old?.d || today() }],
+    fields: [{ k: 'a', l: 'Amount, ' + SIGN[k.c], t: 'num', big: 1, v: old?.ca }, { k: 'w', l: 'Pay from', t: 'sel', o: payFrom(), v: old?.w || (w.some((x) => x.id === last) ? last : w[0].id) }, { k: 'd', l: 'Date', t: 'date', v: old?.d || today(), time: old ? timeOf(old) : clock() }],
     save: (v) => {
       if (!(v.a > 0)) return NEED;
       if (!okDate(v.d)) return 'Choose a date that is not in the future.';
@@ -809,7 +817,7 @@ const A = {
     const w = accs(W()); if (w.length < 2) { toast('You need two accounts to move money.'); return; }
     const first = old || pre, from = first.w || w[0][0];
     ask({ title: old ? 'Change move' : pre.title || 'Move money', note: old ? '' : pre.note || 'Between your own accounts, to savings, or to exchange currency. It does not count as spending.', ok: old ? 'Save' : pre.ok || 'Move',
-      fields: [{ k: 'w', l: 'From', t: 'sel', o: w, v: from }, { k: 'to', l: 'To', t: 'sel', o: w, v: first.to || w.find((x) => x[0] !== from)[0] }, { k: 'a', l: 'Amount', t: 'num', big: 1, v: first.a }, { k: 'ta', l: 'You received', t: 'num', big: 1, v: old?.ta }, ...(old ? [{ k: 'd', l: 'Date', t: 'date', v: old.d }] : [])],
+      fields: [{ k: 'w', l: 'From', t: 'sel', o: w, v: from }, { k: 'to', l: 'To', t: 'sel', o: w, v: first.to || w.find((x) => x[0] !== from)[0] }, { k: 'a', l: 'Amount', t: 'num', big: 1, v: first.a }, { k: 'ta', l: 'You received', t: 'num', big: 1, v: old?.ta }, ...(old ? [{ k: 'd', l: 'Date', t: 'date', v: old.d, time: timeOf(old) }] : [])],
       watch: (v, u) => {
         const a = srcCur(v.w), b = srcCur(v.to), f = u.form.elements, two = a !== b;
         u.show('ta', two); u.label('a', two ? 'Leaves ' + srcName(v.w) + ', ' + SIGN[a] : 'Amount, ' + SIGN[a]); u.label('ta', 'Arrives in ' + srcName(v.to) + ', ' + SIGN[b]);
