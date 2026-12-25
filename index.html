@@ -27,7 +27,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:
 a,.link{color:var(--tint);text-decoration:none}
 :focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 .mute{color:var(--mute);font-size:15px}.hot{color:var(--hot)}b{font-weight:500}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:56px;border-top:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:56px;padding-block:5px;border-top:1px solid var(--line)}.row>b,.row>.link,.row>span:last-child:not(:first-child){flex:none}form .two{align-items:end}
 .top{display:flex;justify-content:space-between;align-items:center;min-height:44px}.top a,.link{display:inline-flex;align-items:center;min-height:44px}
 .head{display:flex;justify-content:space-between;align-items:center;min-height:44px;margin-bottom:4px}
 .big{font-size:clamp(44px,16vw,64px);line-height:1.08;font-weight:500;letter-spacing:-.04em;margin:6px 0 8px;overflow-wrap:anywhere}
@@ -37,13 +37,16 @@ a,.link{color:var(--tint);text-decoration:none}
 .btn{display:block;width:100%;min-height:56px;border-radius:28px;background:#fff;color:#000;font-weight:600;font-size:17px;text-align:center}
 .btn.line{background:#000;color:#fff;border:1px solid #6b6b70}
 .panel{border:1px solid #2e2e33;border-radius:24px;padding:12px 18px 14px;background:#0b0b0d}.panel .card{background:#1a1a1d}.panel .head+.row,.panel .head+.stack{margin-top:0}
-.panel .head .ico{margin-right:-10px;color:var(--tint)}.panel.bad{border-color:#5a2a2d;background:#170b0c}.red{color:#ff8b8b}.panel.bad .row{border-color:#43201f}
+.panel>.row:first-child{border-top:0}.panel .head .ico{margin-right:-10px;color:var(--tint)}.panel.bad{border-color:#5a2a2d;background:#170b0c}.red{color:#ff8b8b}.panel.bad .row{border-color:#43201f}
 .btn.line.red{color:#ff8b8b;border-color:#8a4a4c}.btn.fill-red{background:#ff8b8b;color:#2a0808}ul{margin:0;padding-left:20px}
 .foot{margin-top:auto}.top .ico,.ico{display:inline-grid;place-items:center;width:44px;height:44px;color:#fff}
 .hero{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:28px;text-align:center}.hero b{font-weight:500;letter-spacing:-.045em;line-height:1;white-space:nowrap}
 .hero .day{padding:12px 26px;border-radius:32px;background:#231a3a;color:var(--tint);font-size:34px}
-.dock{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-around;margin:auto -24px calc(-20px - env(safe-area-inset-bottom));padding:34px 28px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000 34px)}
-.dock>*{position:relative;display:grid;place-items:center;width:72px;height:72px;color:#fff}.dock .menu{border-radius:50%;background:#6a4cc0;border:1.5px solid #a78be6}
+.dock{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-around;margin:auto -24px calc(-20px - env(safe-area-inset-bottom));padding:34px 14px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000 34px)}
+.dock>*{position:relative;display:grid;place-items:center;width:58px;height:58px;color:#fff}.dock .menu{width:68px;height:68px;border-radius:50%;border:1.5px solid #fff}
+.swipe{position:relative;overflow:hidden}.swipe .under{position:absolute;inset:1px 0 0;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;background:#ff8b8b;color:#2a0808;font-weight:600;visibility:hidden}
+.swipe .row{position:relative;background:#000;touch-action:pan-y;user-select:none;-webkit-user-select:none}.swipe.go .under{visibility:visible}.swipe:not(.drag) .row{transition:transform .18s}
+#toast button{float:right;margin:-11px -8px -11px 12px;min-height:44px;padding:0 10px;text-decoration:underline;font-weight:600}
 .badge{position:absolute;top:-2px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--hot);color:#1c0d05;font-size:13px;line-height:22px;font-weight:600;text-align:center}.stack{display:flex;flex-direction:column;gap:12px}
 .today{background:var(--tint);color:var(--deep);border-radius:28px;padding:22px 22px 10px}.today .n{font-size:80px;line-height:84px;font-weight:500;letter-spacing:-.04em;margin:4px 0 14px}
 .today .row{min-height:48px;border-color:#a183e0}.today p{padding-bottom:12px;font-size:15px}
@@ -105,10 +108,84 @@ const mName = (m) => MONTHS[+m.slice(5, 7) - 1];
 const dName = (d) => mName(d) + ' ' + +d.slice(8);
 const merge = (a, b) => { const o = { ...a }; for (const k in b) o[k] = b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) ? merge(o[k] && typeof o[k] === 'object' ? o[k] : {}, b[k]) : b[k]; return o; };
 
+/* ---------- languages: the app is written in English; Russian is laid over it as the page changes ---------- */
+const RU = {
+'Settings':'Настройки','Back':'Назад','Close':'Закрыть','Save':'Сохранить','Today':'Сегодня','Yesterday':'Вчера','Expense':'Расход','Deleted account':'Удалённый счёт','Set':'Задать','Look':'Открыть','Open':'Открыть','Move':'Перевести','Payments':'Платежи','History':'История','Wishes':'Желания','Decide':'Решить','Check':'Проверить','Other':'Другое','Moved':'Перевод','Change':'Изменить','Set up':'Настроить','Choose':'Выбрать','Delete':'Удалить','Add':'Добавить','Start':'Начать','Continue':'Дальше','No':'Нет','Name':'Название','Amount':'Сумма','Currency':'Валюта','Date':'Дата','From':'Откуда','To':'Куда','Income':'Доход','Reached':'Накоплено',
+'Euro €':'Евро €','Hryvnia ₴':'Гривна ₴','US dollar $':'Доллар $',
+'Euro card':'Евровая карта','Hryvnia card':'Гривневая карта','Cash':'Наличные','Card':'Карта','Bank account':'Банковский счёт','Saved dollars':'Отложенные доллары','Saved euros':'Отложенные евро','Saved hryvnias':'Отложенные гривны','Food':'Еда','Home':'Дом','Transport':'Транспорт','Fun':'Развлечения','Subscriptions':'Подписки','Credit card':'Кредитка','Regular payments':'Регулярные платежи','Regular payment':'Регулярный платёж','Salary':'Зарплата','Job center':'Джоб-центр','Other income':'Другой доход','Groceries':'Продукты','Vacation':'Отпуск','Headphones':'Наушники','Rent':'Аренда','Electricity':'Электричество','Internet':'Интернет',
+'That was not saved: the phone did not allow it. Private mode or full storage can cause this.':'Не сохранилось: телефон не разрешил. Так бывает в приватном режиме или когда закончилась память.',
+'Advice: do not plan new spending yet':'Совет: пока не планируй новые траты','How much do you want to live on in a month?':'Сколько ты хочешь тратить на жизнь в месяц?','Food, transport, fun. Without rent and other regular payments.':'Еда, транспорт, развлечения. Без аренды и других регулярных платежей.','Set the amount':'Задать сумму','Add income':'Добавить доход','Add expense':'Добавить расход','All money and payments':'Все деньги и платежи',
+'All your money':'Все твои деньги','Without savings':'Без сбережений','In savings':'В сбережениях','You have, without savings':'Есть, без сбережений','Payments still to make':'Ещё заплатить','Budget still to spend':'Остаток бюджета','Will be left':'Останется','New income is not counted.':'Новый доход не учтён.','Your money does not cover this month yet. New income is not counted.':'Денег на этот месяц пока не хватает. Новый доход не учтён.','Payday is today':'Сегодня зарплата','All payments are done':'Все платежи сделаны','Add your regular payments':'Добавь регулярные платежи','Want something expensive?':'Хочешь что-то дорогое?','Time to save a copy of your data':'Пора сохранить копию данных',
+'Subscriptions in a year':'Подписки за год','paid earlier, no money taken':'оплачено раньше, деньги не сняты','Add payment':'Добавить платёж','On your accounts now':'Сейчас на счетах','Nothing planned this month':'В этом месяце платежей нет','Taken for deleted payments':'Списано за удалённые платежи','Add rent, subscriptions and other payments that repeat every month. Each one remembers the account it is paid from.':'Добавь аренду, подписки и другие платежи, которые повторяются каждый месяц. Каждый помнит, с какого счёта его платить.','Money on accounts':'Деньги на счетах',
+'Previous month':'Предыдущий месяц','Next month':'Следующий месяц','Spent so far':'Потрачено с начала месяца','biggest day':'самый дорогой день','day in a row without purchases':'дней подряд без покупок','days in a row without purchases':'дней подряд без покупок','day with no purchases':'дней без покупок','days with no purchases':'дней без покупок','your best run':'лучшая серия','Day by day':'По дням','Mo':'Пн','Tu':'Вт','We':'Ср','Th':'Чт','Fr':'Пт','Sa':'Сб','Su':'Вс','The brighter the day, the more you spent.':'Чем ярче день, тем больше потрачено.','Nothing on this day.':'В этот день ничего не было.','What you buy most often':'Что ты покупаешь чаще всего','Where it went':'Куда ушли деньги',
+'Write what one month of living costs you, and see how long your savings would last without income.':'Напиши, сколько стоит месяц жизни, и увидишь, на сколько хватит сбережений без дохода.','Choose where it is':'Выбери, где они','Available now':'Доступно сейчас','Move money':'Перевести деньги','Accounts':'Счета','Credits':'Кредиты','No credits.':'Кредитов нет.','Paid off. Open to close it.':'Погашен. Открой, чтобы закрыть.','no limit':'без лимита','Savings':'Сбережения','No savings yet.':'Сбережений пока нет.','all savings together, in dollars':'все сбережения вместе, в долларах','Safety cushion':'Подушка безопасности','Saving for':'Коплю на','Add a goal and see how close you are.':'Добавь цель и увидишь, сколько до неё осталось.','Reminders':'Напоминания','Write your own, and it shows in the app on the day you choose.':'Напиши своё, и оно появится в приложении в выбранный день.','Your data':'Твои данные','Save a copy to a file':'Сохранить копию в файл','Everything lives only on this phone':'Всё хранится только на этом телефоне','Restore from a copy':'Восстановить из копии','Main':'Основное','Money to live on in a month':'Деньги на жизнь в месяц','Paydays, saving share, rates':'Дни зарплаты, доля сбережений, курсы','Clear history, keep balances':'Очистить историю, остатки оставить','Delete everything and set up again':'Удалить всё и настроить заново','Language':'Язык',
+'Add wish':'Добавить желание','Pause before you buy':'Пауза перед покупкой','Put an expensive wish here. In a week the app asks if you still need it.':'Запиши сюда дорогое желание. Через неделю приложение спросит, нужно ли оно ещё.','not spent on things you let go':'не потрачено на то, от чего ты отказался','Nothing on pause.':'Ничего не отложено.','Time to decide':'Пора решать','Credit closed':'Кредит закрыт','Change amount':'Изменить сумму','Paid off. You can close this credit and it will leave your screens.':'Погашен. Можешь закрыть кредит, и он пропадёт с экранов.','Close credit':'Закрыть кредит','No payments yet.':'Платежей пока нет.',
+"Let's set up your money":'Настроим твои деньги','Leave anything empty for now. You can change all of it later.':'Можешь что-то не заполнять. Потом всё можно поменять.','What you have now':'Что есть сейчас','How much you owe now, ₴':'Сколько ты сейчас должен, ₴','Budget for a month, €':'Бюджет на месяц, €','Exchange rates':'Курсы валют','₴ for 1 €':'₴ за 1 €','$ for 1 €':'$ за 1 €',"Approximate. Put today's rates if you know them.":'Примерные. Впиши сегодняшние, если знаешь.','Enter both exchange rates.':'Впиши оба курса.','Nothing is filled in yet. Tap Start again if you want to begin empty.':'Пока ничего не заполнено. Нажми «Начать» ещё раз, если хочешь начать с пустого.','Your data could not be opened':'Не получилось открыть данные','Nothing was deleted. Close the app and open it again. If this stays, restore your last saved copy.':'Ничего не удалено. Закрой приложение и открой снова. Если не поможет, восстанови последнюю копию.',
+'Tap again to confirm':'Нажми ещё раз для подтверждения','Enter an amount above zero.':'Впиши сумму больше нуля.','Add an account first, under the three lines.':'Сначала добавь счёт, за тремя полосками.','Change expense':'Изменить расход','Change income':'Изменить доход','New expense':'Новый расход','New income':'Новый доход','What for':'На что','Pay from':'Откуда платить','Goes to':'Куда пришло','What you bought':'Что купил','Where from':'Откуда','Choose a date that is not in the future.':'Выбери дату не из будущего.','Save first?':'Сначала отложить?','What is left of this income after payments and the money you live on. If you skip, it still stays out of the amount you can live on.':'Остаток этого дохода после платежей и денег на жизнь. Если пропустишь, в деньги на жизнь он всё равно не войдёт.','Put aside':'Отложить','The file was not saved. Try again.':'Файл не сохранился. Попробуй ещё раз.',
+'Will be deleted':'Удалится','Will stay':'Останется','Are you sure?':'Точно удалить?','Save a copy first':'Сначала сохранить копию','Change reminder':'Изменить напоминание','New reminder':'Новое напоминание','It shows inside the app every month until you tick it.':'Появляется в приложении каждый месяц, пока не отметишь.','What to remind you about':'О чём напомнить','Check the exchange rate':'Проверить курс валют','Day of the month':'Число месяца','Write what to remind you about.':'Напиши, о чём напомнить.','The day must be from 1 to 31.':'Число должно быть от 1 до 31.','New wish':'Новое желание','Put on pause':'Поставить на паузу','How much it costs, €':'Сколько стоит, €','What you want':'Что хочешь','Write what you want.':'Напиши, что хочешь.','Yes, I am buying it':'Да, покупаю','No, let it go':'Нет, не нужно',
+'This file is not a copy of My money.':'Этот файл не похож на копию My money.','Restore this copy?':'Восстановить эту копию?','Replace my data':'Заменить мои данные','Mark removed. No money was moved.':'Отметка снята. Деньги не двигались.','Choose an account for it first':'Сначала выбери для него счёт','This credit is already paid off':'Этот кредит уже погашен','Change payment':'Изменить платёж','New regular payment':'Новый регулярный платёж','It comes back unticked every month.':'Каждый месяц появляется снова без галочки.','This is a subscription':'Это подписка','Count it in a budget':'Учитывать в бюджете','Does it repay a credit?':'Это погашение кредита?','Already paid, take nothing':'Уже оплачено, не снимать','Give it a name.':'Впиши название.','Enter how much is on the account now.':'Впиши, сколько сейчас на счёте.','Return the money':'Вернуть деньги','No, it was really paid':'Нет, это правда оплачено',
+'Change account':'Изменить счёт','New savings':'Новые сбережения','New account':'Новый счёт','Balance now':'Остаток сейчас','This is savings, keep it separate':'Это сбережения, считать отдельно','Where it is':'Где лежит','Choose where these savings are.':'Выбери, где лежат эти сбережения.','Enter the balance as a number.':'Впиши остаток числом.','Change credit':'Изменить кредит','New credit':'Новый кредит','How much you owe now':'Сколько ты сейчас должен','Change budget':'Изменить бюджет','New budget':'Новый бюджет','Limit for a month, €':'Лимит на месяц, €','Show it in today’s amount':'Показывать в сумме на сегодня','Enter the limit as a number.':'Впиши лимит числом.','Rent, food, transport, everything you cannot skip. All your savings count towards it.':'Аренда, еда, транспорт, всё, без чего не обойтись. Считаются все сбережения.','One month costs you, €':'Месяц жизни стоит, €','How many months to have ready':'На сколько месяцев нужен запас','Enter at least one month.':'Впиши хотя бы один месяц.','Set budgets':'Поставить бюджеты','Keep budgets as they are':'Оставить как есть','Enter each limit as a number, or leave it empty.':'Впиши каждый лимит числом или оставь пустым.',
+'Budget to live on':'Бюджет на жизнь','Food, transport, fun and everything else you buy, without rent and other regular payments. Balances and payments do not change it.':'Еда, транспорт, развлечения и другие покупки, без аренды и регулярных платежей. Остатки и платежи его не меняют.','For every whole month, €':'На каждый полный месяц, €','Enter what is left as a number, zero or more.':'Впиши остаток числом, ноль или больше.','Fill in at least one amount.':'Заполни хотя бы одну сумму.','Remove this budget':'Убрать этот бюджет','Put money aside':'Отложить деньги','What is left after payments and the money you live on.':'То, что остаётся после платежей и денег на жизнь.','All savings together':'Все сбережения вместе','Change goal':'Изменить цель','New goal':'Новая цель','How much you need':'Сколько нужно','What to count':'Что считать','You need two accounts to move money.':'Для перевода нужны два счёта.','Between your own accounts, to savings, or to exchange currency. It does not count as spending.':'Между своими счетами, в сбережения или для обмена валюты. Тратой не считается.','You received':'Получено','Choose two different accounts.':'Выбери два разных счёта.',
+'Paydays, saving, rates':'Зарплата, сбережения, курсы','Put aside from each income, % (0 to turn off)':'Откладывать с каждого дохода, % (0, чтобы выключить)','Paydays, days of the month':'Дни зарплаты, числа месяца','Enter days from 1 to 31, such as 1, 15.':'Впиши числа от 1 до 31, например 1, 15.','Rates must be above zero.':'Курсы должны быть больше нуля.','The share must be from 0 to 100.':'Доля должна быть от 0 до 100.',
+'Clear history':'Очистить историю','Ticks on payments: this month they will be unticked again':'Галочки на платежах: в этом месяце они снимутся','Monthly summaries and day streaks':'Итоги месяцев и серии дней','Balances on accounts and in savings':'Остатки на счетах и в сбережениях','What you owe on credits':'Долги по кредитам','Budgets, regular payments, goals, wishes and reminders':'Бюджеты, регулярные платежи, цели, желания и напоминания','All your history will disappear, for every month. This cannot be undone.':'Вся история пропадёт, за все месяцы. Вернуть её нельзя.','Yes, clear history':'Да, очистить историю','Delete everything':'Удалить всё','All accounts and savings with their balances':'Все счета и сбережения с остатками','Credits, budgets, goals, wishes and reminders':'Кредиты, бюджеты, цели, желания и напоминания','The whole history':'Вся история','The app will be empty and will open on the first set-up screen. This cannot be undone.':'Приложение станет пустым и откроется на первой настройке. Вернуть ничего нельзя.','Yes, delete everything':'Да, удалить всё','Change move':'Изменить перевод','Undo':'Вернуть','Deleted. The money is back where it was.':'Удалено. Деньги вернулись на место.','credit':'кредит','Payment':'Платёж','Marked as paid earlier. No money was taken. Deleting this removes the tick.':'Отмечено как оплаченное раньше. Деньги не снимались. Если удалить, галочка снимется.'
+};
+// {m} money, {n} number, {M} month, {d} date, {s} currency sign, {x} any text. $1g and $1p are the month's cases, $1[a|b|c] picks the plural form.
+const RU_LIKE = [
+['Tick {x}','Отметить: $1'],['Still to pay in {M}: {m}. {n} of {n} done','Осталось заплатить в $1p: $2. Готово $3 из $4'],['Leaves {x}, {s}','Уйдёт: $1, $2'],['Arrives in {x}, {s}','Придёт: $1, $2'],['{M} {n}, {m}','$2 $1g, $3'],['{d}','$1'],['{M} {n}','$1C $2'],['Payday in {n} days?','Зарплата через $1 $1[день|дня|дней]'],['Budget left for {M}, {m}. Tap to change','Остаток бюджета на $1: $2. Нажми, чтобы изменить'],['You can spend today: {m}','Сегодня можно потратить: $1'],['{m} short without new income','Без нового дохода не хватит $1'],['All money and payments, {n} things? to do','Все деньги и платежи, дел: $1'],
+['{x} paused','$1: пауза'],['{x} done','$1: на сегодня всё'],['Until the end of {M}','До конца $1g'],['Still need {x}\\?','Ещё нужно: $1?'],['{M} summary is ready','Готовы итоги $1g'],['Set {M} budgets from {M}','Бюджеты на $1 по тратам $2g'],['Put {m} aside','Отложить $1'],['{n} payments? to make now','$1 $1[платёж|платежа|платежей] пора сделать'],['{n} payments? on {d}','$1 $1[платёж|платежа|платежей] $2'],['{m} spent this month','$1 потрачено в этом месяце'],['{n} days? in a row without purchases','$1 $1[день|дня|дней] подряд без покупок'],['{n} wish(?:es)? on pause','$1 $1[желание|желания|желаний] на паузе'],
+['Advice: no more than {m} until the end of {M}','Совет: не больше $1 до конца $2g'],['Advice: about {m} until the end of {M}','Совет: около $1 до конца $2g'],['That is your pace from last month, and your money allows it. That is about {m} a day.','Так ты тратил в прошлом месяце, и денег на это хватает. Это около $1 в день.'],['You have {m}. {m} is for payments, {m} is worth putting aside. New income will raise it. That is about {m} a day.','У тебя $1. На платежи $2, отложить стоит $3. Новый доход поднимет сумму. Это около $4 в день.'],['You have {m}. {m} is for payments. New income will raise it. That is about {m} a day.','У тебя $1. На платежи $2. Новый доход поднимет сумму. Это около $3 в день.'],['You have {m}. {m} is worth putting aside. New income will raise it. That is about {m} a day.','У тебя $1. Отложить стоит $2. Новый доход поднимет сумму. Это около $3 в день.'],['You have {m}. New income will raise it. That is about {m} a day.','У тебя $1. Новый доход поднимет сумму. Это около $2 в день.'],['You have {m}, and {m} is needed for payments. Come back after your next income.','У тебя $1, а на платежи нужно $2. Вернись к этому после следующего дохода.'],['Use {m}','Поставить $1'],
+['{x} is {m} over budget. Better to slow down until {M} 1.','$1: бюджет превышен на $2. Лучше притормозить до 1 $3g.'],['{x} is going fast: {n}% used with {n} days to go.','$1: уходит быстро. Потрачено $2%, а впереди ещё $3 $3[день|дня|дней].'],
+['Still to pay in {M}: {m}. {n} of {n} done','Осталось заплатить в $1p: $2. Готово $3 из $4'],['Everything is paid for {M}','За $1 всё оплачено'],['Left over from {M}','Осталось с $1g'],['Next month. You can tick these from {M} 1.','Следующий месяц. Отметить можно с 1 $1g.'],['{x} paid','$1: оплачено'],['Spent in {M}','Потрачено в $1p'],['Income {m}, paid to credits {m}. Budgets add up to {m}','Доход $1, на кредиты $2. Бюджеты в сумме $3'],['Income {m}, paid to credits {m}','Доход $1, на кредиты $2'],['Income {m}. Budgets add up to {m}','Доход $1. Бюджеты в сумме $2'],['Income {m}','Доход $1'],['biggest day, {M} {n}','самый дорогой день, $2 $1g'],['Save {M} to a file','Сохранить $1 в файл'],['{n} times?','$1 $1[раз|раза|раз]'],
+['you can live on savings, at {m} a month','можно прожить на сбережения при $1 в месяц'],['{n} months?','$1 $1[месяц|месяца|месяцев]'],['Goal of {n} months reached','Цель на $1 $1[месяц|месяца|месяцев] достигнута'],['{m} to go until {n} months?','$1 осталось до $2 $2[месяца|месяцев|месяцев]'],['{m} to go','осталось $1'],['{m} after paying off credit','$1 после погашения кредита'],['{m} paid of {m}','$1 выплачено из $2'],['Budgets for {M}','Бюджеты на $1'],['{m} over','перерасход $1'],['{m} left','осталось $1'],['{m} spent','потрачено $1'],['of {m}','из $1'],['Last copy: {d}','Последняя копия: $1'],['day {n}','$1 число'],['{n} days? to think','$1 $1[день|дня|дней] на раздумья'],['{x}, left to repay','$1, осталось вернуть'],['{m} left to repay','осталось вернуть $1'],
+['“{x}” is not an amount.','«$1» не похоже на сумму.'],['save {m}, live on {m}','отложить $1, на жизнь $2'],['save {m}','отложить $1'],['spent {m}, limit was {m}','потрачено $1, лимит был $2'],['Amount, {s}','Сумма, $1'],['You received, {s}','Получено, $1'],['Balance now, {s}','Остаток сейчас, $1'],['How much you owe now, {s}','Сколько ты сейчас должен, $1'],['{n}% of this income, before you spend it. If you skip, it still stays out of the amount you can live on.','$1% этого дохода, пока не потратил. Если пропустишь, в деньги на жизнь они всё равно не войдут.'],['{n}% of what you earned this month. You can change the share in Settings.','$1% от дохода за этот месяц. Долю можно поменять в настройках.'],
+['Payment to {x}','Платёж: $1'],['This takes {m}, but {x} has {m}.','Нужно $1, а на счёте «$2» $3.'],['Do you still need {x}\\?','Ещё нужно: $1?'],['{m}. You still have {n} days? to think. Cancel to decide later.','$1. На раздумья ещё $2 $2[день|дня|дней]. Закрой окно, чтобы решить позже.'],['{m}. A week has passed. Cancel to decide later.','$1. Неделя прошла. Закрой окно, чтобы решить позже.'],['Saved on {d}. It replaces everything in the app now.','Сохранена $1. Она заменит всё, что сейчас в приложении.'],['{m} returned to {x}.','$1 вернулись на счёт «$2».'],['{x} has only {m}','На счёте «$1» только $2'],['{x} has only {m}.','На счёте «$1» только $2.'],['Marked as paid. Nothing was taken, {x} still has {m}.','Отмечено. Ничего не снято, на счёте «$1» по-прежнему $2.'],['Marked as paid. Nothing was taken. {x} has {m}.','Отмечено. Ничего не снято. На счёте «$1» $2.'],['{m} taken from {x}. It has {m} now.','$1 снято со счёта «$2». Теперь там $3.'],['{d} is already paid, take nothing','$1 уже оплачено, не снимать'],['{x} has now, {s} \\(correct it if wrong\\)','$1, сейчас на счёте, $2 (исправь, если неверно)'],['Return {m} to {x}\\?','Вернуть $1 на счёт «$2»?'],['{x} is no longer in your payments, but its money was taken this month.','«$1» уже нет в платежах, но деньги за него в этом месяце сняты.'],
+['Filled in with what you really spent in {M}, rounded up. Lower the ones you want to cut. Empty means no limit.','Здесь то, что ты реально потратил в $1p, с округлением вверх. Уменьши там, где хочешь сэкономить. Пусто значит без лимита.'],['Left for {M}, €','Осталось на $1, €'],['{n} records?: expenses, income, moves and credit payments','$1 $1[запись|записи|записей]: расходы, доходы, переводы и платежи по кредитам'],['{m} from {x} on {d}. Deleting it puts the money back.','$1, счёт «$2», $3. Если удалить, деньги вернутся.'],['{x}, (cash|card|PayPal|bank account|other)','$1, $2'],['{m} from {x}','$1, счёт «$2»'],['from {x}','со счёта «$1»'],['{x} to {x}','$1 → $2'],['{x}, {s}','$1, $2'],['{x}, {x}','$1, $2'],['{x} {m}','$1 $2']
+].map(([a, b]) => { const types = []; const re = a.replace(/[.]/g, '\\.').replace(/\{(\w)\}|\((?!\?)(?=cash)/g, (_, k) => { types.push(k || 'x'); return k ? { m: '([−+]?[€₴$][\\d,.]*\\d)', n: '([\\d.,]*\\d)', M: '(' + MONTHS.join('|') + ')', d: '((?:' + MONTHS.join('|') + ') \\d{1,2})', s: '([€₴$])', x: '(.+?)' }[k] : '('; }); return [new RegExp('^' + re + '$'), b, types]; });
+Object.assign(RU, { cash: 'наличные', card: 'карта', 'bank account': 'банк', other: 'другое' });
+const RU_M = { '': 'январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь'.split(' '), g: 'января февраля марта апреля мая июня июля августа сентября октября ноября декабря'.split(' '), p: 'январе феврале марте апреле мае июне июле августе сентябре октябре ноябре декабре'.split(' ') };
+const forms = (n, f) => { n = +String(n).replace(/,/g, ''); const a = n % 10, b = n % 100; return n % 1 ? f[1] : a === 1 && b !== 11 ? f[0] : a > 1 && a < 5 && (b < 12 || b > 14) ? f[1] : f[2]; };
+let lang = 'en'; try { lang = localStorage.getItem('my-money-lang') || 'en'; } catch (e) { /* English */ }
+const known = new Map();
+const ru = (s) => {
+  if (!/[A-Za-z]/.test(s)) return s;
+  if (known.has(s)) return known.get(s);
+  let out = Object.hasOwn(RU, s) ? RU[s] : null;
+  if (out === null && s.startsWith('≈')) out = s;
+  if (out === null && s.includes(' · ')) out = s.split(' · ').map(ru).join(' · ');
+  for (const [re, to, types] of out === null ? RU_LIKE : []) {
+    const m = s.match(re); if (!m) continue;
+    out = to.replace(/\$(\d)(?:\[([^\]]*)\]|([gpC])(?![а-яa-z]))?/g, (_, i, f, c) => {
+      const v = m[i], k = types[i - 1];
+      if (f) return forms(v, f.split('|'));
+      if (k === 'M') { const n = MONTHS.indexOf(v), w = RU_M[c === 'C' || !c ? '' : c][n]; return c === 'C' ? w[0].toUpperCase() + w.slice(1) : w; }
+      if (k === 'd') { const [a, b] = v.split(' '); return b + ' ' + RU_M.g[MONTHS.indexOf(a)]; }
+      return (k === 'x' ? ru(v) : v) + (c || '');
+    });
+    break;
+  }
+  out ??= s; if (known.size > 3000) known.clear(); known.set(s, out); return out;
+};
+const translate = (root) => {
+  if (lang !== 'ru') return;
+  const text = (n) => { const s = n.data.trim(); if (!s) return; const t = ru(s.replace(/\s+/g, ' ')); if (t !== s.replace(/\s+/g, ' ')) n.data = n.data.replace(s, () => t); };
+  const attr = (e) => { for (const a of ['aria-label', 'placeholder']) { const v = e.getAttribute?.(a); if (v) { const t = ru(v); if (t !== v) e.setAttribute(a, t); } } };
+  if (root.nodeType === 3) { text(root); return; }
+  if (root.nodeType !== 1) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT); attr(root);
+  while (w.nextNode()) { const n = w.currentNode; if (n.nodeType === 3) { if (!/^(SCRIPT|STYLE)$/.test(n.parentNode.tagName)) text(n); } else attr(n); }
+};
+new MutationObserver((l) => l.forEach((x) => { if (x.type === 'childList') x.addedNodes.forEach(translate); else translate(x.target); })).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'placeholder'] });
+document.documentElement.lang = lang;
+const setLang = (l) => {
+  const kept = [...document.querySelectorAll('#setup input')].map((i) => [i.id, i.value]);
+  lang = l; document.documentElement.lang = l; try { localStorage.setItem('my-money-lang', l); } catch (e) { /* until the app is closed */ }
+  shown = null; render(); kept.forEach(([id, v]) => { const e = document.getElementById(id); if (e) e.value = v; });
+};
+
 /* ---------- storage: everything stays in this browser, on this device ---------- */
 const KEY = 'my-money';
 let docs = {}, broken = false;
-const toast = (t, good) => { const e = $('#toast'); e.textContent = t; e.style.background = good ? '#c3a6ff' : ''; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, 6000); };
+const toast = (t, good, undo) => { const e = $('#toast'); e.textContent = t; if (undo) { const b = document.createElement('button'); b.textContent = 'Undo'; b.onclick = () => { e.hidden = true; undo(); }; e.prepend(b); } e.style.background = good ? '#c3a6ff' : ''; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { e.hidden = true; }, 6000); };
 const readAll = () => {
   let raw = null;
   try { raw = localStorage.getItem(KEY); docs = raw ? JSON.parse(raw) : {}; broken = false; }
@@ -231,12 +308,12 @@ const PATH = {
   plus: '<path d="M12 4v16M4 12h16"/>', minus: '<path d="M4 12h16"/>', swap: '<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>'
 };
 const icon = (k, n = 26, w = 1.8) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATH[k]}</svg>`;
-const gear = () => `<a class="ico" style="margin-right:-9px" href="#money" aria-label="Settings">${icon('gear')}</a>`;
 const view = () => location.hash.slice(1) || 'today';
 const back = (to = 'today') => `<a class="ico" style="margin-left:-9px" href="#${to}" aria-label="Back">${icon('back')}</a>`;
 const bar = (p, c) => `<div class="bar" aria-hidden="true"><i style="width:${Math.max(0, Math.min(100, p))}%${c ? ';background:' + c : ''}"></i></div>`;
 const V = {};
 const txName = (x) => x.k === 'move' ? srcName(x.w) + ' to ' + srcName(x.to) : x.n || (x.b && C.b?.[x.b]?.n) || 'Expense';
+const sumText = (x) => money(x.a, srcCur(x.w)) + (x.k === 'move' && srcCur(x.w) !== srcCur(x.to) ? ' → ' + money(x.ta, srcCur(x.to)) : '');
 const todo = () => {
   const t = today(), m = mk(t), prev = addM(m, -1), open = [...bills(m), ...bills(addM(m, 1))].filter((b) => !b.tx), late = open.filter((b) => b.due <= t);
   return { t, m, prev, open, late, soon: late.length ? late : open.filter((b) => b.due === open[0].due),
@@ -248,39 +325,42 @@ V.today = () => {
   const pay = payday(), isPay = (C.pd || [1, 15]).some((d) => billDate({ d }, m) === t), size = (x) => 'font-size:' + (x.length > 6 ? 'min(68px,17vw)' : x.length > 4 ? 'min(84px,21vw)' : 'min(104px,26vw)');
   const last = TX.filter((x) => !x.pre && x.m === m).sort((a, b) => b.at - a.at).slice(0, 5), when = (d) => days(d, t) === 0 ? 'Today' : days(d, t) === 1 ? 'Yesterday' : dName(d);
   const left = p && money(Math.round(p.month)), day = p && whole(p.day);
-  return `<header class="top"><div><h1 style="font-size:26px;line-height:32px;font-weight:600">${dName(t)}</h1><p class="mute">${isPay ? 'Payday is today' : 'Payday in ' + plural(pay.left, 'day')}</p></div>${gear()}</header>
+  return `<header class="top"><div><h1 style="font-size:26px;line-height:32px;font-weight:600">${dName(t)}</h1><p class="mute">${isPay ? 'Payday is today' : 'Payday in ' + plural(pay.left, 'day')}</p></div></header>
   ${p ? `<section class="hero"><button data-a="living" aria-label="Budget left for ${mName(m)}, ${left}. Tap to change"><b class="${p.month < 0 ? 'hot' : ''}" style="${size(left)}">${left}</b></button>
   <b class="day" role="img" aria-label="You can spend today: ${day}">${day}</b>
   ${p.rows.length ? `<p class="mute">${p.rows.map((c) => esc(c.n) + ' ' + (c.sum > 0 ? money(c.sum) : c.over ? 'paused' : 'done')).join(' · ')}</p>` : ''}
   ${o.end < 0 ? `<p class="hot" style="font-size:15px">${money(Math.round(-o.end))} short without new income</p>` : ''}</section>`
   : `<section class="today stack" style="padding-bottom:22px"><h2>How much do you want to live on in a month?</h2><p style="padding:0">Food, transport, fun. Without rent and other regular payments.</p><button class="btn" style="background:#000;color:#fff" data-a="living">Set the amount</button></section>`}
-  ${last.length ? `<section>${last.map((x) => `<button class="row" style="min-height:62px" data-a="tx" data-v="${x.m}/${x.id}"><span>${esc(txName(x))}<span class="mute" style="display:block;font-size:14px">${esc(when(x.d))}</span></span><b style="${x.k === 'in' ? 'color:var(--tint)' : ''}">${x.k === 'in' ? '+' : x.k === 'move' ? '' : '−'}${money(x.a, srcCur(x.w))}</b></button>`).join('')}</section>` : ''}
-  <nav class="dock"><button data-a="income" aria-label="Add income">${icon('plus', 42, 1.8)}</button>
+  ${last.length ? `<section>${last.map((x) => `<div class="swipe"><div class="under" aria-hidden="true">Delete</div><button class="row" style="min-height:62px" data-a="tx" data-v="${x.m}/${x.id}"><span>${esc(txName(x))}<span class="mute" style="display:block;font-size:14px">${esc(when(x.d))}</span></span><b style="${x.k === 'in' ? 'color:var(--tint)' : ''}">${x.k === 'in' ? '+' : x.k === 'move' ? '' : '−'}${sumText(x)}</b></button></div>`).join('')}</section>` : ''}
+  <nav class="dock"><button data-a="income" aria-label="Add income">${icon('plus', 36, 1.8)}</button>
+  <button data-a="expense" aria-label="Add expense">${icon('minus', 36, 1.8)}</button>
   <a class="menu" href="#overview" aria-label="All money and payments${n ? ', ' + plural(n, 'thing') + ' to do' : ''}">${icon('more', 28, 2)}${n ? `<span class="badge">${n}</span>` : ''}</a>
-  <button data-a="expense" aria-label="Add expense">${icon('minus', 42, 1.8)}</button></nav>`;
+  <button data-a="move" aria-label="Move money">${icon('swap', 31, 1.7)}</button>
+  <a href="#options" aria-label="Settings">${icon('gear', 31, 1.6)}</a></nav>`;
 };
 V.overview = () => {
-  const { t, m, prev, late, soon, rem, ripe, old, sum } = todo(), o = outlook(), hold = spare(), pay = payday(), isPay = (C.pd || [1, 15]).some((d) => billDate({ d }, m) === t), run = streak().now;
+  const { t, m, prev, late, soon, rem, ripe, old, sum } = todo(), o = outlook(), hold = spare(), run = streak().now;
+  const owe = items(C.k).reduce((s, k) => s + eur(Math.max(0, owed(k)), k.c), 0);
   const num = (l, v, usd) => `<div class="card"><div class="mute">${l}</div><div style="margin-top:4px;font-size:24px;line-height:30px;font-weight:500">${money(Math.round(v))}</div>${usd ? `<div class="mute">≈ ${money(Math.round(conv(v, 'EUR', 'USD')), 'USD')}</div>` : ''}</div>`;
-  return `<header class="top">${back()}${gear()}</header>
+  return `<header class="top">${back()}</header>
   <section><h1 class="mute" style="font-weight:400">All your money</h1><div class="big">${money(Math.round(o.free + o.saved))}</div></section>
-  <section class="two">${num('Without savings', o.free)}${num('In savings', o.saved, true)}</section>
-  <section><h2 style="margin-bottom:12px">Until the end of ${mName(m)}</h2>
-  <div class="row"><span>You have, without savings</span><b>${money(Math.round(o.free))}</b></div>
-  <a class="row" style="color:#fff" href="#payments"><span>Payments still to make</span><b>${money(-Math.round(o.pay))}</b></a>
-  <button class="row" data-a="living"><span>Budget still to spend</span>${living() === null ? '<span class="link">Set</span>' : `<b>${money(-Math.round(o.live))}</b>`}</button>
-  <div class="row" style="border-top-color:#6b6b70"><span style="font-weight:600">Will be left</span><b class="${o.end < 0 ? 'hot' : ''}" style="font-size:22px">${money(Math.round(o.end))}</b></div>
-  <p class="mute" style="margin-top:8px">${o.end < 0 ? 'Your money does not cover this month yet. ' : ''}New income is not counted.</p></section>
+  <section class="two">${num('Without savings', o.free)}${num('In savings', o.saved, true)}${owe >= 1 ? `<p class="mute" style="grid-column:1/-1">${money(Math.round(o.free - owe))} after paying off credit</p>` : ''}</section>
   ${tip() ? `<section class="card" style="background:var(--hot);color:#1c0d05;font-weight:500">${esc(tip())}</section>` : ''}
-  <nav>${rem.map((x) => `<div class="row"><span>${esc(x.n)}</span><button class="tick" role="checkbox" aria-checked="false" aria-label="${esc(x.n)} done" data-a="did" data-v="${x.id}"><i></i></button></div>`).join('')}
+  <nav class="panel" style="padding-block:4px">${rem.map((x) => `<div class="row"><span>${esc(x.n)}</span><button class="tick" role="checkbox" aria-checked="false" aria-label="Tick ${esc(x.n)}" data-a="did" data-v="${x.id}"><i></i></button></div>`).join('')}
   ${ripe.map((w) => `<button class="row" data-a="decide" data-v="${w.id}"><span>Still need ${esc(w.n)}?</span><span class="link">Decide</span></button>`).join('')}
   ${old ? '<button class="row" data-a="backup"><span>Time to save a copy of your data</span><span class="link">Save</span></button>' : ''}${sum ? `<button class="row" data-a="month" data-v="${prev}"><span>${mName(prev)} summary is ready</span><span class="link">Open</span></button>` : ''}
   ${canSuggest() ? `<button class="row" data-a="suggest"><span>Set ${mName(m)} budgets from ${mName(prev)}</span><span class="link">Look</span></button>` : ''}
   ${hold >= 1 && savings().length ? `<button class="row" data-a="putaside"><span>Put ${money(Math.round(hold))} aside</span><span class="link">Move</span></button>` : ''}
   <a class="row" href="#payments"><span style="color:#fff">${soon.length ? plural(soon.length, 'payment') + (late.length ? ' to make now' : ' on ' + dName(soon[0].due)) : items(C.r).length ? 'All payments are done' : 'Add your regular payments'}</span><span>Payments</span></a>
   <button class="row" data-a="month" data-v="${m}"><span>${money(Math.round(spent(m)))} spent this month${run >= 2 ? `<span class="mute" style="display:block;font-size:14px">${run} days in a row without purchases</span>` : ''}</span><span class="link">History</span></button>
-  <a class="row" href="#wishes"><span style="color:#fff">${wishes().length ? plural(wishes().length, 'wish').replace('wishs', 'wishes') + ' on pause' : 'Want something expensive?'}</span><span>Wishes</span></a>
-  <div class="row"><span>${isPay ? 'Payday is today' : 'Payday in ' + plural(pay.left, 'day')}</span></div></nav>`;
+  <a class="row" href="#wishes"><span style="color:#fff">${wishes().length ? plural(wishes().length, 'wish').replace('wishs', 'wishes') + ' on pause' : 'Want something expensive?'}</span><span>Wishes</span></a></nav>
+  <section class="panel"><div class="head"><h2>Until the end of ${mName(m)}</h2></div>
+  <div class="row"><span>You have, without savings</span><b>${money(Math.round(o.free))}</b></div>
+  <a class="row" style="color:#fff" href="#payments"><span>Payments still to make</span><b>${money(-Math.round(o.pay))}</b></a>
+  <button class="row" data-a="living"><span>Budget still to spend</span>${living() === null ? '<span class="link">Set</span>' : `<b>${money(-Math.round(o.live))}</b>`}</button>
+  <div class="row" style="border-top-color:#6b6b70"><span style="font-weight:600">Will be left</span><b class="${o.end < 0 ? 'hot' : ''}" style="font-size:22px">${money(Math.round(o.end))}</b></div>
+  <p class="mute" style="margin-top:8px">${o.end < 0 ? 'Your money does not cover this month yet. ' : ''}New income is not counted.</p></section>
+  ${holdings()}`;
 };
 const subs = () => {
   const l = items(C.r).filter((b) => b.sub).map((b) => ({ ...b, y: eur(b.a, b.c) * 12 })).sort((a, b) => b.y - a.y); if (!l.length) return '';
@@ -316,7 +396,7 @@ V.history = () => {
   <section class="two"><div class="card"><div style="font-size:32px;line-height:38px;font-weight:500">${free}</div><div class="mute">${free === 1 ? 'day' : 'days'} with no purchases</div></div><div class="card"><div style="font-size:32px;line-height:38px;font-weight:500">${money(Math.round(max))}</div><div class="mute">${max ? 'biggest day, ' + mName(m) + ' ' + top : 'biggest day'}</div></div>
   ${m === now ? `<div class="card"><div style="font-size:32px;line-height:38px;font-weight:500">${run.now}</div><div class="mute">${run.now === 1 ? 'day' : 'days'} in a row without purchases</div></div><div class="card"><div style="font-size:32px;line-height:38px;font-weight:500">${run.best}</div><div class="mute">your best run</div></div>` : ''}</section>
   <section><h2 style="margin-bottom:12px">Day by day</h2><div class="cal">${['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => `<span>${d}</span>`).join('')}${'<div></div>'.repeat(pad)}${per.slice(1).map((s, i) => { const d = i + 1, fut = m === now && d > +t.slice(8), q = max ? s / max : 0; const c = !s ? (fut ? 'color:#77777d' : 'border:1px solid #4a4a50') : q < .25 ? 'background:#2b2147' : q < .65 ? 'background:#60499c' : 'background:#c3a6ff;color:#160c2e'; return `<button style="${c}" data-a="day" data-v="${d}" aria-pressed="${d === pick}" aria-label="${mName(m)} ${d}, ${money(s)}" ${fut ? 'disabled' : ''}>${d}</button>`; }).join('')}</div><p class="mute" style="margin-top:12px">The brighter the day, the more you spent.</p></section>
-  <section><div class="head"><h2>${dName(day)}</h2><b>${money(per[pick])}</b></div>${list.map((x) => `<button class="row" data-a="tx" data-v="${x.m}/${x.id}"><span>${esc(label(x))}<span class="mute" style="display:block;font-size:14px">${esc(sub(x))}</span></span><b>${x.k === 'in' ? '+' : ''}${money(x.a, x.k === 'in' || x.k === 'move' || x.k === 'pay' || x.k === 'out' ? srcCur(x.w) : 'EUR')}</b></button>`).join('') || '<p class="mute">Nothing on this day.</p>'}</section>
+  <section><div class="head"><h2>${dName(day)}</h2><b>${money(per[pick])}</b></div>${list.map((x) => `<div class="swipe"><div class="under" aria-hidden="true">Delete</div><button class="row" data-a="tx" data-v="${x.m}/${x.id}"><span>${esc(label(x))}<span class="mute" style="display:block;font-size:14px">${esc(sub(x))}</span></span><b>${x.k === 'in' ? '+' : ''}${sumText(x)}</b></button></div>`).join('') || '<p class="mute">Nothing on this day.</p>'}</section>
   ${L.length ? `<button class="btn line" data-a="report" data-v="${m}">Save ${mName(m)} to a file</button>` : ''}
   ${often.length ? `<section><h2 style="margin-bottom:12px">What you buy most often</h2>${often.map((o) => `<div class="row"><span>${esc(o.n)}</span><span><span class="mute" style="font-size:14px;margin-right:10px">${o.c} ${o.c === 1 ? 'time' : 'times'}</span><b>${money(o.e)}</b></span></div>`).join('')}</section>
   <section class="stack"><h2>Where it went</h2>${cats.map((c) => `<div><div style="display:flex;justify-content:space-between;gap:12px"><span>${esc(c.n)}</span><b>${money(c.e)}</b></div>${bar(c.e / cats[0].e * 100)}</div>`).join('')}</section>` : ''}`;
@@ -328,23 +408,23 @@ const cushion = () => {
 };
 // A goal counts all savings, converted to its currency, unless one place was chosen (src)
 const goalHas = (g) => { const w = g.src && savings().find((x) => x.id === g.src); return Math.max(0, w ? conv(bal(w), w.c, g.c) : conv(total(savings()), 'EUR', g.c)); };
-V.money = () => {
-  const m = mk(today()), debt = items(C.k), owe = debt.reduce((s, k) => s + eur(Math.max(0, owed(k)), k.c), 0), av = total(wallets()), hint = tip();
+const holdings = () => {
+  const m = mk(today()), debt = items(C.k);
   const acc = (w) => `<button class="row" data-a="wallet" data-v="${w.id}"><span>${esc(w.n)}${w.sv ? `<span class="${w.pl ? 'mute' : 'link'}" style="display:block;min-height:0;font-size:14px">${esc(w.pl || 'Choose where it is')}</span>` : ''}</span><span>${w.c !== 'EUR' ? `<span class="mute" style="font-size:14px;margin-right:10px">≈ ${money(Math.round(eur(bal(w), w.c)))}</span>` : ''}<b class="${bal(w) < 0 ? 'hot' : ''}">${money(bal(w), w.c)}</b></span></button>`;
-  return `<header class="top">${back()}</header>
-  <section><h1 class="mute" style="font-weight:400">Available now</h1><div class="big">${money(Math.round(av))}</div>${owe ? `<p class="mute">${money(Math.round(av - owe))} after paying off credit</p>` : ''}<button class="btn line" style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:18px" data-a="move">${icon('swap', 24, 2)}Move money</button></section>
-  <section class="panel"><div class="head"><h2>Accounts</h2><button class="ico" data-a="wallet" aria-label="Add">${icon('plus')}</button></div>${wallets().map(acc).join('')}</section>
+  return `<section class="panel"><div class="head"><h2>Accounts</h2><button class="ico" data-a="wallet" aria-label="Add">${icon('plus')}</button></div>${wallets().map(acc).join('')}</section>
   <section class="panel"><div class="head"><h2>Credits</h2><button class="ico" data-a="credit" aria-label="Add">${icon('plus')}</button></div><div class="stack">${debt.map((k) => { const o = owed(k), all = k.t + lent(k); return `<a class="card" style="color:#fff" href="#credit-${k.id}"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span>${esc(k.n)}</span><span class="${o > 0 ? 'hot' : ''}" style="font-size:24px;line-height:30px;font-weight:500">${money(-o, k.c)}</span></span>${bar(all ? paidTo(k) / all * 100 : 100, '#fff')}<span class="mute" style="display:block;margin-top:10px">${o > 0 ? money(paidTo(k), k.c) + ' paid of ' + money(all, k.c) : 'Paid off. Open to close it.'}</span></a>`; }).join('') || '<p class="mute">No credits.</p>'}</div></section>
   <section class="panel"><div class="head"><h2>Budgets for ${mName(m)}</h2><button class="ico" data-a="budget" aria-label="Add">${icon('plus')}</button></div><div class="stack">${budgets().map((b) => { const u = spent(m, b.id), over = b.l > 0 && u > b.l; return `<button style="width:100%;min-height:44px" data-a="budget" data-v="${b.id}"><span style="display:flex;justify-content:space-between;gap:12px"><span>${esc(b.n)}</span><span><b class="${over ? 'hot' : ''}">${b.l > 0 ? (over ? money(u - b.l) + ' over' : money(b.l - u) + ' left') : money(u) + ' spent'}</b><span class="mute" style="font-size:14px;margin-left:8px">${b.l > 0 ? 'of ' + money(b.l) : 'no limit'}</span></span></span>${b.l > 0 ? bar(u / b.l * 100, over ? 'var(--hot)' : '') : ''}</button>`; }).join('')}</div></section>
-  ${hint ? `<section class="card" style="background:var(--hot);color:#1c0d05;font-weight:500">${esc(hint)}</section>` : ''}
   <section class="panel"><div class="head"><h2>Savings</h2><button class="ico" data-a="wallet" data-v="+" aria-label="Add">${icon('plus')}</button></div>${savings().length ? `<div style="margin:0 0 12px"><div style="font-size:32px;line-height:38px;font-weight:500">${money(Math.round(conv(total(savings()), 'EUR', 'USD')), 'USD')}</div><div class="mute">all savings together, in dollars</div></div>` : ''}${savings().map(acc).join('') || '<p class="mute">No savings yet.</p>'}</section>
   <section class="panel"><div class="head"><h2>Safety cushion</h2><button class="link" data-a="cushion">${C.cu?.need ? 'Change' : 'Set up'}</button></div>${cushion()}</section>
-  <section class="panel"><div class="head"><h2>Saving for</h2><button class="ico" data-a="goal" aria-label="Add">${icon('plus')}</button></div><div class="stack">${items(C.g).map((g) => { const got = goalHas(g); return `<button style="width:100%;min-height:44px" data-a="goal" data-v="${g.id}"><span style="display:flex;justify-content:space-between;gap:12px"><span>${esc(g.n)}</span><span><b>${money(Math.floor(got), g.c)}</b><span class="mute" style="font-size:14px;margin-left:8px">of ${money(g.t, g.c)}</span></span></span>${bar(got / g.t * 100, '#fff')}<span class="mute" style="display:block;margin-top:6px;font-size:14px">${got >= g.t ? 'Reached' : money(Math.ceil(g.t - got), g.c) + ' to go'}</span></button>`; }).join('') || '<p class="mute">Add a goal and see how close you are.</p>'}</div></section>
+  <section class="panel"><div class="head"><h2>Saving for</h2><button class="ico" data-a="goal" aria-label="Add">${icon('plus')}</button></div><div class="stack">${items(C.g).map((g) => { const got = goalHas(g); return `<button style="width:100%;min-height:44px" data-a="goal" data-v="${g.id}"><span style="display:flex;justify-content:space-between;gap:12px"><span>${esc(g.n)}</span><span><b>${money(Math.floor(got), g.c)}</b><span class="mute" style="font-size:14px;margin-left:8px">of ${money(g.t, g.c)}</span></span></span>${bar(got / g.t * 100, '#fff')}<span class="mute" style="display:block;margin-top:6px;font-size:14px">${got >= g.t ? 'Reached' : money(Math.ceil(g.t - got), g.c) + ' to go'}</span></button>`; }).join('') || '<p class="mute">Add a goal and see how close you are.</p>'}</div></section>`;
+};
+V.options = () => `<header class="top">${back()}</header>
+  <h1 style="font-size:32px;line-height:38px;font-weight:500;letter-spacing:-.5px">Settings</h1>
+  <section class="panel"><div class="head"><h2>Main</h2></div><button class="row" data-a="language"><span>Language</span><span class="link">${lang === 'ru' ? 'Русский' : 'English'}</span></button><button class="row" data-a="living"><span>Money to live on in a month</span><span class="link">${C.lv > 0 ? money(C.lv) : 'Set'}</span></button><button class="row" data-a="basics"><span>Paydays, saving share, rates</span><span class="link">Change</span></button></section>
   <section class="panel"><div class="head"><h2>Reminders</h2><button class="ico" data-a="reminder" aria-label="Add">${icon('plus')}</button></div>${items(C.rm).map((x) => `<button class="row" data-a="reminder" data-v="${x.id}"><span>${esc(x.n)}</span><span class="mute">day ${x.d}</span></button>`).join('') || '<p class="mute">Write your own, and it shows in the app on the day you choose.</p>'}</section>
   <section class="panel"><div class="head"><h2>Your data</h2></div><button class="row" data-a="backup"><span>Save a copy to a file<span class="mute" style="display:block;font-size:14px">${C.bk ? 'Last copy: ' + dName(C.bk) : 'Everything lives only on this phone'}</span></span><span class="link">Save</span></button><button class="row" data-a="restore"><span>Restore from a copy</span><span class="link">Choose</span></button></section>
-  <section class="panel"><div class="head"><h2>Other settings</h2></div><button class="row" data-a="living"><span>Money to live on in a month</span><span class="link">${C.lv > 0 ? money(C.lv) : 'Set'}</span></button><button class="row" data-a="basics"><span>Paydays, saving share, rates</span><span class="link">Change</span></button></section>
+  
   <section class="panel bad"><div class="head"><h2 class="red">Delete</h2></div><button class="row red" data-a="clear"><span>Clear history, keep balances</span></button><button class="row red" data-a="reset"><span>Delete everything and set up again</span></button></section>`;
-};
 const wishes = () => items(C.wi);
 V.wishes = () => {
   const l = wishes(), t = today(), no = Object.values(C.wi || {}).filter((w) => w?.no);
@@ -355,9 +435,9 @@ V.wishes = () => {
 };
 V.credit = (id) => {
   const k = C.k?.[id] && { id, ...C.k[id] };
-  if (!k || k.x) return `<header class="top">${back('money')}</header><h1 style="font-size:40px;line-height:44px;font-weight:500">Credit closed</h1>`;
+  if (!k || k.x) return `<header class="top">${back('overview')}</header><h1 style="font-size:40px;line-height:44px;font-weight:500">Credit closed</h1>`;
   const o = owed(k), all = k.t + lent(k), list = TX.filter((t) => t.cr === id);
-  return `<header class="top">${back('money')}<button class="link" data-a="credit" data-v="${id}">Change amount</button></header>
+  return `<header class="top">${back('overview')}<button class="link" data-a="credit" data-v="${id}">Change amount</button></header>
   <section><h1 class="mute" style="font-weight:400">${esc(k.n)}, left to repay</h1><div class="big ${o > 0 ? 'hot' : ''}">${money(o > 0 ? -o : 0, k.c)}</div>${bar(all ? paidTo(k) / all * 100 : 100, '#fff')}<p class="mute" style="margin-top:8px">${money(paidTo(k), k.c)} paid of ${money(all, k.c)}</p></section>
   ${o > 0 ? `<button class="btn" data-a="pay" data-v="${id}">Add payment</button>` : `<section class="card stack" style="background:var(--tint);color:var(--deep)"><p style="font-weight:500">Paid off. You can close this credit and it will leave your screens.</p><button class="btn" style="background:#000;color:#fff" data-a="close" data-v="${id}">Close credit</button></section>`}
   <section><h2 style="margin-bottom:12px">Payments</h2>${list.map((t) => `<button class="row" data-a="tx" data-v="${t.m}/${t.id}"><span>${dName(t.d)}<span class="mute" style="margin-left:10px;font-size:14px">${esc(srcName(t.w))}</span></span><b>${money(t.ca, k.c)}</b></button>`).join('') || '<p class="mute">No payments yet.</p>'}</section>`;
@@ -367,7 +447,7 @@ const START_W = [['Euro card', 'EUR'], ['Hryvnia card', 'UAH'], ['PayPal', 'EUR'
 const START_B = ['Food', 'Home', 'Transport', 'Fun', 'Subscriptions'];
 V.setup = () => {
   const f = (id, l, ph = '0', v = '') => `<label><span>${l}</span><input id="${id}" inputmode="decimal" autocomplete="off" placeholder="${ph}" value="${v}"></label>`;
-  return `<section style="padding-top:24px"><h1 style="font-size:40px;line-height:44px;font-weight:500;letter-spacing:-1px">Let's set up your money</h1><p class="mute" style="margin-top:12px">Leave anything empty for now. You can change all of it later in Settings.</p></section>
+  return `<section><div style="display:flex;justify-content:flex-end"><button type="button" class="link" data-a="flip">${lang === 'ru' ? 'English' : 'Русский'}</button></div><h1 style="font-size:40px;line-height:44px;font-weight:500;letter-spacing:-1px">Let's set up your money</h1><p class="mute" style="margin-top:12px">Leave anything empty for now. You can change all of it later.</p></section>
   <form id="setup" style="gap:32px"><section class="stack"><h2>What you have now</h2><div class="two">${START_W.map((w, i) => f('su-w' + i, w[0] + ', ' + SIGN[w[1]])).join('')}</div></section>
   <section class="stack"><h2>Credit card</h2>${f('su-k', 'How much you owe now, ₴')}</section>
   <section class="stack"><h2>Budget for a month, €</h2><div class="two">${START_B.map((b, i) => f('su-b' + i, b, 'no limit')).join('')}</div></section>
@@ -406,8 +486,8 @@ const ask = ({ title, note, fields = [], save, ok = 'Save', del, delText = 'Dele
   fields.forEach((f) => { if (f.list) form.elements[f.k].setAttribute('list', 'f-' + f.k + '-l'); });
   const read = () => Object.fromEntries(fields.map((f) => { const e = form.elements[f.k]; return [f.k, f.t === 'chk' ? e.checked : f.t === 'num' ? num(e.value) : e.value.trim()]; }));
   const label = (k, t) => { $(`[data-f="${k}"]>span`, form).textContent = t; }, show = (k, on) => { $(`[data-f="${k}"]`, form).hidden = !on; };
-  const run = () => watch?.(read(), { label, show, form });
-  form.oninput = () => { err.hidden = true; run(); };
+  const run = (e) => watch?.(read(), { label, show, form, by: e?.target?.name });
+  form.oninput = (e) => { err.hidden = true; run(e); };
   form.onsubmit = (e) => { e.preventDefault(); if (!save) return; const bad = save(read()); if (bad) { err.textContent = bad; err.hidden = false; } else sheet.close(); };
   const use = $('[data-use]', form);
   if (use) use.onclick = () => { const e = form.elements[use.dataset.f]; e.value = use.dataset.use; form.oninput(); };
@@ -432,7 +512,7 @@ const lastFrom = () => TX.find((t) => t.k === 'out' && !t.r && wallets().some((w
 
 const entry = (kind, old, pre) => {
   const out = kind === 'out', from = out ? [...payFrom(), ...items(C.k).map((k) => [k.id, k.n + ' · credit'])] : accs(W());
-  if (!from.length) { toast('Add an account first, in Settings.'); return; }
+  if (!from.length) { toast('Add an account first, under the three lines.'); return; }
   const cats = [...budgets().map((b) => [b.id, b.n]), ['', 'Other']];
   ask({
     title: old ? (out ? 'Change expense' : 'Change income') : out ? 'New expense' : 'New income', ok: old ? 'Save' : out ? 'Add expense' : 'Add income',
@@ -462,18 +542,19 @@ const saveFirst = (from, sum) => {
   const best = to.find((w) => w.id === C.st) || to.find((w) => w.c === srcCur(from)) || to[0];
   A.move(null, { a: put, w: from, to: best.id, title: 'Save first?', note: (live ? 'What is left of this income after payments and the money you live on.' : p + '% of this income, before you spend it.') + ' If you skip, it still stays out of the amount you can live on.', ok: 'Put aside' });
 };
-const payCredit = (id) => {
-  const k = { id, ...C.k[id] }, w = wallets(); if (!w.length) { toast('Add an account first, in Settings.'); return; }
+const payCredit = (id, old) => {
+  const k = { id, ...C.k[id] }, w = wallets(); if (!w.length) { toast('Add an account first, under the three lines.'); return; }
   const last = TX.find((t) => t.cr === id)?.w;
-  ask({ title: 'Payment to ' + k.n, note: money(owed(k), k.c) + ' left to repay', ok: 'Add payment',
-    fields: [{ k: 'a', l: 'Amount, ' + SIGN[k.c], t: 'num', big: 1 }, { k: 'w', l: 'Pay from', t: 'sel', o: payFrom(), v: w.some((x) => x.id === last) ? last : w[0].id }, { k: 'd', l: 'Date', t: 'date', v: today() }],
+  const due = r2(owed(k) + (old?.ca || 0));
+  ask({ title: 'Payment to ' + k.n, note: money(due, k.c) + ' left to repay', ok: old ? 'Save' : 'Add payment',
+    fields: [{ k: 'a', l: 'Amount, ' + SIGN[k.c], t: 'num', big: 1, v: old?.ca }, { k: 'w', l: 'Pay from', t: 'sel', o: payFrom(), v: old?.w || (w.some((x) => x.id === last) ? last : w[0].id) }, { k: 'd', l: 'Date', t: 'date', v: old?.d || today() }],
     save: (v) => {
       if (!(v.a > 0)) return NEED;
       if (!okDate(v.d)) return 'Choose a date that is not in the future.';
-      const src = w.find((x) => x.id === v.w), ca = Math.min(v.a, owed(k)), a = conv(ca, k.c, src.c);
-      if (a > bal(src)) return 'This takes ' + money(a, src.c) + ', but ' + src.n + ' has ' + money(bal(src), src.c) + '.';
-      putTx(newId(), { k: 'pay', a, e: r2(eur(a, src.c)), w: src.id, cr: id, ca, n: k.n, d: v.d });
-    } });
+      const src = w.find((x) => x.id === v.w), ca = Math.min(v.a, due), a = conv(ca, k.c, src.c);
+      if (a > bal(src) + (old?.w === src.id ? old.a : 0)) return 'This takes ' + money(a, src.c) + ', but ' + src.n + ' has ' + money(bal(src), src.c) + '.';
+      putTx(old?.id || newId(), { k: 'pay', a, e: r2(eur(a, src.c)), w: src.id, cr: id, ca, n: k.n, d: v.d }, old);
+    }, del: old && (() => dropTx(old)) });
 };
 // Hand a file over: the share sheet on a phone, a download elsewhere
 const give = async (file) => {
@@ -532,7 +613,7 @@ const A = {
   },
   day: (d) => { hist.d = +d; render(); },
   pay: payCredit,
-  close: (id) => { cfg({ k: { [id]: { x: 1 } } }); location.hash = 'money'; },
+  close: (id) => { cfg({ k: { [id]: { x: 1 } } }); location.hash = 'overview'; },
   tick: (id) => {
     const m = mk(today()), b = bills(m).find((x) => x.id === id); billErr = null;
     if (!b) return;
@@ -553,7 +634,7 @@ const A = {
     toast(money(a, w.c) + ' taken from ' + w.n + '. It has ' + money(bal(w), w.c) + ' now.', true);
   },
   bill: (id) => {
-    const b = id && C.r[id], w = payFrom(); if (!w.length) { toast('Add an account first, in Settings.'); return; }
+    const b = id && C.r[id], w = payFrom(); if (!w.length) { toast('Add an account first, under the three lines.'); return; }
     // This month's payment (or the first one, if it starts next month) can be marked as paid earlier. If it was ticked, the money comes back.
     const near = (d) => {
       const t = today(), m = mk(t), f = b?.f || (billDate({ d }, m) < t ? addM(m, 1) : m), of = (x) => TX.find((y) => y.m === x && y.id === 'r-' + id);
@@ -612,7 +693,7 @@ const A = {
     const k = id && { id, ...C.k[id] };
     ask({ title: k ? 'Change credit' : 'New credit', fields: [{ k: 'n', l: 'Name', t: 'text', v: k?.n || 'Credit card' }, ...(k ? [] : [{ k: 'c', l: 'Currency', t: 'sel', o: CUR, v: 'UAH' }]), { k: 't', l: 'How much you owe now' + (k ? ', ' + SIGN[k.c] : ''), t: 'num', big: 1, v: k ? Math.max(0, owed(k)) : '' }],
       save: (v) => { if (!v.n) return 'Give it a name.'; if (!(v.t > 0) && !(k && v.t === 0)) return NEED; cfg({ k: { [id || newId()]: { n: v.n, t: k ? r2(v.t + paidTo(k) - lent(k)) : v.t, ...(k ? {} : { c: v.c, o: order(C.k) }) } } }); },
-      del: k && (() => { cfg({ k: { [id]: { x: 1 } } }); location.hash = 'money'; }) });
+      del: k && (() => { cfg({ k: { [id]: { x: 1 } } }); location.hash = 'overview'; }) });
   },
   budget: (id) => {
     const b = id && C.b[id];
@@ -653,16 +734,23 @@ const A = {
       save: (v) => { if (!v.n) return 'Give it a name.'; if (!(v.t > 0)) return NEED; cfg({ g: { [id || newId()]: { n: v.n, t: v.t, c: v.c, src: v.w, o: g?.o || order(C.g) } } }); },
       del: g && (() => cfg({ g: { [id]: { x: 1 } } })) });
   },
-  move: (_, pre = {}) => {
+  move: (_, pre = {}, old) => {
     const w = accs(W()); if (w.length < 2) { toast('You need two accounts to move money.'); return; }
-    ask({ title: pre.title || 'Move money', note: pre.note || 'Between your own accounts, to savings, or to exchange currency. It does not count as spending.', ok: pre.ok || 'Move',
-      fields: [{ k: 'a', l: 'Amount', t: 'num', big: 1, v: pre.a }, { k: 'w', l: 'From', t: 'sel', o: w, v: pre.w || w[0][0] }, { k: 'to', l: 'To', t: 'sel', o: w, v: pre.to || w[1][0] }, { k: 'ta', l: 'You received', t: 'num' }],
-      watch: (v, u) => { const a = srcCur(v.w), b = srcCur(v.to); u.label('a', 'Amount, ' + SIGN[a]); u.show('ta', a !== b); u.label('ta', 'You received, ' + SIGN[b]); u.form.elements.ta.placeholder = v.a > 0 ? '≈ ' + conv(v.a, a, b) : '0'; },
+    const first = old || pre, from = first.w || w[0][0];
+    ask({ title: old ? 'Change move' : pre.title || 'Move money', note: old ? '' : pre.note || 'Between your own accounts, to savings, or to exchange currency. It does not count as spending.', ok: old ? 'Save' : pre.ok || 'Move',
+      fields: [{ k: 'w', l: 'From', t: 'sel', o: w, v: from }, { k: 'to', l: 'To', t: 'sel', o: w, v: first.to || w.find((x) => x[0] !== from)[0] }, { k: 'a', l: 'Amount', t: 'num', big: 1, v: first.a }, { k: 'ta', l: 'You received', t: 'num', big: 1, v: old?.ta }, ...(old ? [{ k: 'd', l: 'Date', t: 'date', v: old.d }] : [])],
+      watch: (v, u) => {
+        const a = srcCur(v.w), b = srcCur(v.to), f = u.form.elements, two = a !== b;
+        u.show('ta', two); u.label('a', two ? 'Leaves ' + srcName(v.w) + ', ' + SIGN[a] : 'Amount, ' + SIGN[a]); u.label('ta', 'Arrives in ' + srcName(v.to) + ', ' + SIGN[b]);
+        // Type either side: the other one follows the exchange rate, and can still be corrected
+        if (u.by === 'ta') { if (!f.a.dataset.own) f.a.value = v.ta > 0 ? conv(v.ta, b, a) : ''; }
+        else if (u.by === 'a' || u.by === 'w' || u.by === 'to' || !f.ta.value) { if (u.by === 'a') f.a.dataset.own = v.a > 0 ? 1 : ''; f.ta.value = v.a > 0 ? conv(v.a, a, b) : ''; }
+      },
       save: (v) => {
-        if (!(v.a > 0)) return NEED; if (v.w === v.to) return 'Choose two different accounts.';
-        const src = { id: v.w, ...C.w[v.w] }; if (v.a > bal(src)) return src.n + ' has only ' + money(bal(src), src.c) + '.';
-        const a = srcCur(v.w), b = srcCur(v.to); putTx(newId(), { k: 'move', a: v.a, e: r2(eur(v.a, a)), w: v.w, to: v.to, ta: a === b ? v.a : v.ta > 0 ? v.ta : conv(v.a, a, b), d: today() });
-      } });
+        if (!(v.a > 0)) return NEED; if (v.w === v.to) return 'Choose two different accounts.'; if (old && !okDate(v.d)) return 'Choose a date that is not in the future.';
+        const src = { id: v.w, ...C.w[v.w] }, has = r2(bal(src) + (old ? (old.w === v.w ? old.a : 0) - (old.to === v.w ? old.ta : 0) : 0)); if (v.a > has) return src.n + ' has only ' + money(has, src.c) + '.';
+        const a = srcCur(v.w), b = srcCur(v.to); putTx(old?.id || newId(), { k: 'move', a: v.a, e: r2(eur(v.a, a)), w: v.w, to: v.to, ta: a === b ? v.a : v.ta > 0 ? v.ta : conv(v.a, a, b), d: old ? v.d : today() }, old);
+      }, del: old && (() => dropTx(old)) });
   },
   basics: () => ask({ title: 'Paydays, saving, rates', fields: [{ k: 'sf', l: 'Put aside from each income, % (0 to turn off)', t: 'num', v: share() }, { k: 'pd', l: 'Paydays, days of the month', t: 'text', v: (C.pd || [1, 15]).join(', ') }, { k: 'u', l: '₴ for 1 €', t: 'num', v: rate('UAH') }, { k: 's', l: '$ for 1 €', t: 'num', v: rate('USD') }],
     save: (v) => { const pd = v.pd.split(/[^\d]+/).filter(Boolean).map(Number); if (!pd.length || pd.some((d) => d < 1 || d > 31)) return 'Enter days from 1 to 31, such as 1, 15.'; if (!(v.u > 0 && v.s > 0)) return 'Rates must be above zero.'; if (v.sf === null || v.sf < 0 || v.sf > 100) return 'The share must be from 0 to 100.'; cfg({ sf: v.sf, pd: [...new Set(pd)], rt: { UAH: v.u, USD: v.s } }); } }),
@@ -673,16 +761,48 @@ const A = {
       const patch = { cut: Date.now(), v0: today(), w: map(C.w, (w) => ({ s: bal(w) })), k: map(C.k, (k) => ({ t: owed(k) })) }, gone = months.map((d) => [d, { tx: Object.fromEntries(Object.keys(docs[d].tx || {}).map((id) => [id, null])) }]);
       cfg(patch); gone.forEach(([d, p]) => write(d, p));
     } }),
+  language: () => ask({ title: 'Language', fields: [{ k: 'l', l: 'Language', t: 'chips', o: [['en', 'English'], ['ru', 'Русский']], v: lang }], save: (v) => { setTimeout(() => setLang(v.l)); } }),
+  flip: () => setLang(lang === 'ru' ? 'en' : 'ru'),
   reset: () => twice({ title: 'Delete everything', gone: ['All accounts and savings with their balances', 'Credits, budgets, goals, wishes and reminders', 'Regular payments', 'The whole history'], stays: [],
     last: 'The app will be empty and will open on the first set-up screen.', yes: 'Yes, delete everything',
     run: () => { if (store({})) { shown = null; location.hash = 'today'; render(); } } }),
   tx: (v) => {
     const [m, id] = v.split('/'), t = TX.find((x) => x.m === m && x.id === id); if (!t) return;
     if (!t.r && (t.k === 'in' || t.k === 'out')) return entry(t.k, t);
-    ask({ title: t.k === 'move' ? 'Moved money' : t.n || 'Payment', note: t.pre ? 'Marked as paid earlier. No money was taken. Deleting this removes the tick.' : money(t.a, srcCur(t.w)) + ' from ' + srcName(t.w) + ' on ' + dName(t.d) + '. Deleting it puts the money back.', del: () => dropTx(t) });
+    if (t.k === 'move') return A.move(null, {}, t);
+    if (t.k === 'pay' && !t.r && C.k?.[t.cr]) return payCredit(t.cr, t);
+    if (t.pre || t.k === 'pay') return ask({ title: t.n || 'Payment', note: t.pre ? 'Marked as paid earlier. No money was taken. Deleting this removes the tick.' : money(t.a, srcCur(t.w)) + ' from ' + srcName(t.w) + ' on ' + dName(t.d) + '. Deleting it puts the money back.', del: () => dropTx(t) });
+    // A ticked regular payment: this month's amount and account can differ from the plan
+    ask({ title: t.n || 'Payment', fields: [{ k: 'a', l: 'Amount', t: 'num', big: 1, v: t.a }, { k: 'w', l: 'Pay from', t: 'sel', o: accs(wallets().some((x) => x.id === t.w) || !C.w[t.w] ? wallets() : [...wallets(), { id: t.w, ...C.w[t.w] }]), v: t.w }],
+      watch: (v, u) => { if (u.by === 'w') u.form.elements.a.value = conv(t.ba, t.bc, srcCur(v.w)); u.label('a', 'Amount, ' + SIGN[srcCur(v.w)]); },
+      save: (v) => {
+        if (!(v.a > 0)) return NEED; const c = srcCur(v.w), src = { id: v.w, ...C.w[v.w] }, has = r2(bal(src) + (t.w === v.w ? t.a : 0)); if (v.a > has) return src.n + ' has only ' + money(has, c) + '.';
+        write('m-' + m, { tx: { [id]: { a: v.a, w: v.w, e: r2(eur(v.a, c)), ba: conv(v.a, c, t.bc) } } });
+      }, del: () => dropTx(t) });
+  },
+  erase: (v) => {
+    const [m, id] = v.split('/'), t = TX.find((x) => x.m === m && x.id === id); if (!t) return;
+    const { id: _, m: __, ...body } = t; dropTx(t);
+    toast('Deleted. The money is back where it was.', true, () => write('m-' + m, { tx: { [id]: body } }));
   }
 };
-document.addEventListener('click', (e) => { const b = e.target.closest('#app [data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.v); });
+// Swipe an entry to the left to delete it; the toast can bring it back
+let pull = null, swiped = 0;
+document.addEventListener('pointerdown', (e) => { const row = e.target.closest?.('.swipe .row'); pull = row && e.isPrimary ? { row, box: row.parentNode, x: e.clientX, y: e.clientY, dx: 0, on: false } : null; });
+document.addEventListener('pointermove', (e) => {
+  if (!pull || !e.isPrimary) return;
+  const dx = e.clientX - pull.x, dy = e.clientY - pull.y;
+  if (!pull.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { pull = null; return; } if (dx > -10) return; pull.on = true; pull.box.classList.add('go', 'drag'); try { pull.row.setPointerCapture(e.pointerId); } catch (x) { /* already released */ } }
+  pull.dx = Math.min(0, dx); pull.row.style.transform = `translateX(${pull.dx}px)`;
+});
+const letGo = (e) => {
+  if (!pull) return; const { row, box, dx, on } = pull; pull = null; if (!on) return;
+  swiped = Date.now(); box.classList.remove('drag');
+  if (e.type === 'pointerup' && dx < -Math.min(130, row.offsetWidth * .35)) { A.erase(row.dataset.v); return; }
+  row.style.transform = ''; setTimeout(() => box.classList.remove('go'), 200);
+};
+document.addEventListener('pointerup', letGo); document.addEventListener('pointercancel', letGo);
+document.addEventListener('click', (e) => { const b = e.target.closest('#app [data-a]'); if (Date.now() - swiped < 350) return; if (b && !b.disabled) A[b.dataset.a](b.dataset.v); });
 document.addEventListener('submit', (e) => {
   if (e.target.id !== 'setup') return;
   e.preventDefault();
