@@ -19,7 +19,7 @@
 @font-face{font-family:Onest;font-weight:100 900;font-display:swap;src:url(onest-cyrillic-ext.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
 :root{--h:100dvh;color-scheme:dark;--mute:#a3a3a8;--line:#242427;--card:#161618;--tint:#c3a6ff;--deep:#160c2e;--hot:#ffa071}
 *{box-sizing:border-box;min-width:0}
-html,body{background:#000}
+html,body{background:#000;overscroll-behavior:none}
 body{margin:0;color:#fff;font:16px/22px Onest,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
 #app{max-width:430px;min-height:var(--h);margin:0 auto;padding:calc(26px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:28px}
 h1,h2,p{margin:0}h2{font-size:20px;line-height:26px;font-weight:600}
@@ -41,12 +41,13 @@ a,.link{color:var(--tint);text-decoration:none}
 .btn.line.red{color:#ff8b8b;border-color:#8a4a4c}.btn.fill-red{background:#ff8b8b;color:#2a0808}ul{margin:0;padding-left:20px}
 .foot{margin-top:auto}.top .ico,.ico{display:inline-grid;place-items:center;width:44px;height:44px;color:#fff}
 .hero{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:28px;text-align:center}.hero b{font-weight:500;letter-spacing:-.045em;line-height:1;white-space:nowrap}
-.hero .day{padding:12px 26px;border-radius:32px;background:#231a3a;color:var(--tint);font-size:34px}
+.hero .day{padding:13px 32px 15px;border-radius:40px;background:#231a3a;color:var(--tint);font-size:46px}
 .home{height:max(var(--h),620px);gap:22px!important}.home .hero{padding-top:14px}
 .mid{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px}.log{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:1px solid #2e2e33;border-radius:24px;padding:4px 16px;background:#0b0b0d}
 .log .swipe .row{background:#0b0b0d}.log .swipe:first-child .row{border-top-color:transparent}
-.side{display:flex;flex-direction:column;align-items:center;flex:none;margin:auto -14px 0 auto}.side a{position:relative;display:grid;place-items:center;width:52px;height:54px;color:#fff}
-.dock{flex:none;display:flex;justify-content:center;gap:16px}.dock button{display:grid;place-items:center;width:62px;height:58px;color:#fff}
+.side{display:flex;flex-direction:column;align-items:center;flex:none;margin:auto 0 0 auto}.side{gap:10px}.side a{position:relative;display:grid;place-items:center;width:48px;height:48px}
+.dock{flex:none;display:flex;justify-content:center;gap:12px}.dock button{display:grid;place-items:center;width:76px;height:56px}
+.dock button,.side a:not(.neon){border:1px solid #4b3a78;border-radius:28px;background:#110c1e;color:#ad8ff0}.dock button:active,.side a:active{background:#231a3a}.neon{width:52px!important}
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.tri button{display:grid;justify-items:center;align-content:center;gap:8px;min-height:132px;border:1px solid #2e2e33;border-radius:26px;background:#121214}.tri button:active{background:#231a3a}
 .tri b{font-size:24px;line-height:28px}.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:74px;margin-top:14px;text-align:center;color:var(--mute);font-size:13px;line-height:18px}.week i{display:block;border-radius:6px;background:var(--tint)}
 .swipe{position:relative;overflow:hidden}.swipe .under{position:absolute;inset:1px 0 0;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;background:#ff8b8b;color:#2a0808;font-weight:600;visibility:hidden}
@@ -346,7 +347,7 @@ const todo = () => {
 };
 V.today = () => {
   const t = today(), m = mk(t), p = plan(), q = todo(), o = outlook(), n = q.late.length + q.rem.length + q.ripe.length + (q.old ? 1 : 0) + (canSuggest() ? 1 : 0), first = mName(addM(m, 1)) + ' 1';
-  const pay = payday(), isPay = (C.pd || [1, 15]).some((d) => billDate({ d }, m) === t), size = (x) => 'font-size:' + (x.length > 6 ? 'min(68px,17vw)' : x.length > 4 ? 'min(84px,21vw)' : 'min(104px,26vw)');
+  const pay = payday(), isPay = (C.pd || [1, 15]).some((d) => billDate({ d }, m) === t), size = (x) => 'font-size:' + (x.length > 6 ? 'min(58px,14.5vw)' : x.length > 4 ? 'min(70px,17.5vw)' : 'min(86px,21.5vw)');
   const last = TX.filter((x) => !x.pre && x.m === m).sort((a, b) => b.at - a.at).slice(0, 100), when = (d) => days(d, t) === 0 ? 'Today' : days(d, t) === 1 ? 'Yesterday' : dName(d);
   const left = p && money(Math.round(p.month)), day = p && whole(p.day);
   return `<header class="top"><div><h1 style="font-size:26px;line-height:32px;font-weight:600">${dName(t)}</h1><p class="mute">${isPay ? 'Payday is today' : 'Payday in ' + plural(pay.left, 'day')}</p></div></header>
@@ -356,12 +357,12 @@ V.today = () => {
   ${o.end < 0 ? `<p class="hot" style="font-size:15px">${money(Math.round(-o.end))} short without new income</p>` : ''}</section>`
   : `<section class="today stack" style="padding-bottom:22px"><h2>How much do you want to live on in a month?</h2><p style="padding:0">Food, transport, fun. Without rent and other regular payments.</p><button class="btn" style="background:#000;color:#fff" data-a="living">Set the amount</button></section>`}
   <div class="mid">${last.length ? `<section class="log" tabindex="0" aria-label="This month">${last.map((x) => `<div class="swipe"><div class="under" aria-hidden="true">Delete</div><button class="row" style="min-height:62px" data-a="tx" data-v="${x.m}/${x.id}"><span>${esc(txName(x))}<span class="mute" style="display:block;font-size:14px">${esc(when(x.d))}</span></span><b style="${x.k === 'in' ? 'color:var(--tint)' : ''}">${x.k === 'in' ? '+' : x.k === 'move' ? '' : '−'}${sumText(x)}</b></button></div>`).join('')}</section>` : ''}
-  <div class="side"><a href="#options" aria-label="Settings">${icon('gear', 31, 2)}</a>
-  <a href="#overview" aria-label="All money and payments${n ? ', ' + plural(n, 'thing') + ' to do' : ''}">${icon('more', 32, 2.8)}${n ? `<span class="badge">${n}</span>` : ''}</a>
-  <a href="#habits" aria-label="Bad habits">${stopSign}</a></div></div>
-  <nav class="dock"><button data-a="income" aria-label="Add income">${icon('plus', 36, 2.8)}</button>
-  <button data-a="move" aria-label="Move money">${icon('swap', 35, 2.5)}</button>
-  <button data-a="expense" aria-label="Add expense">${icon('minus', 36, 2.8)}</button></nav>`;
+  <div class="side"><a href="#options" aria-label="Settings">${icon('gear', 26, 2)}</a>
+  <a href="#overview" aria-label="All money and payments${n ? ', ' + plural(n, 'thing') + ' to do' : ''}">${icon('more', 26, 2.8)}${n ? `<span class="badge">${n}</span>` : ''}</a>
+  <a class="neon" href="#habits" aria-label="Bad habits">${stopSign}</a></div></div>
+  <nav class="dock"><button data-a="income" aria-label="Add income">${icon('plus', 30, 2.8)}</button>
+  <button data-a="move" aria-label="Move money">${icon('swap', 29, 2.5)}</button>
+  <button data-a="expense" aria-label="Add expense">${icon('minus', 30, 2.8)}</button></nav>`;
 };
 V.overview = () => {
   const { t, m, prev, late, soon, rem, ripe, old, sum } = todo(), o = outlook(), hold = spare(), run = streak().now;
@@ -881,6 +882,13 @@ const A = {
     toast('Deleted. The money is back where it was.', true, () => write('m-' + m, { tx: { [id]: body } }));
   }
 };
+// The first screen stays still under the finger; only the list inside it scrolls. A screen too small for it scrolls as usual.
+document.addEventListener('touchmove', (e) => {
+  const app = $('#app'); if (!app.classList.contains('home') || sheet.open || e.touches.length > 1) return;
+  if (app.offsetHeight > (navigator.standalone === true ? screen.height : innerHeight) + 2) return;
+  const log = e.target.closest?.('.log'); if (log && log.scrollHeight > log.clientHeight + 1) return;
+  if (e.cancelable) e.preventDefault();
+}, { passive: false });
 // Swipe an entry to the left to delete it; the toast can bring it back
 let pull = null, swiped = 0;
 document.addEventListener('pointerdown', (e) => { const row = e.target.closest?.('.swipe .row'); pull = row && e.isPrimary ? { row, box: row.parentNode, x: e.clientX, y: e.clientY, dx: 0, on: false } : null; });
