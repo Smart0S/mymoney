@@ -42,8 +42,10 @@ a,.link{color:var(--tint);text-decoration:none}
 .foot{margin-top:auto}.top .ico,.ico{display:inline-grid;place-items:center;width:44px;height:44px;color:#fff}
 .hero{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:28px;text-align:center}.hero b{font-weight:500;letter-spacing:-.045em;line-height:1;white-space:nowrap}
 .hero .day{padding:12px 26px;border-radius:32px;background:#231a3a;color:var(--tint);font-size:34px}
-.dock{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-around;margin:auto -24px calc(-20px - env(safe-area-inset-bottom));padding:34px 14px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000 34px)}
-.dock>*{position:relative;display:grid;place-items:center;width:58px;height:58px;color:#fff}.dock .menu{width:68px;height:68px;border-radius:50%;border:1.5px solid #fff}
+.dock{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;justify-items:center;margin:auto -24px calc(-20px - env(safe-area-inset-bottom));padding:30px 10px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000 40px);pointer-events:none}
+.dock a,.dock button{position:relative;display:grid;place-items:center;width:58px;height:58px;color:#fff;pointer-events:auto}.dock .side{display:flex;flex-direction:column;gap:4px;grid-column:5}.dock>button:first-child{grid-column:2}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.tri button{display:grid;justify-items:center;align-content:center;gap:8px;min-height:132px;border:1px solid #2e2e33;border-radius:26px;background:#121214}.tri button:active{background:#231a3a}
+.tri b{font-size:24px;line-height:28px}.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:74px;margin-top:14px;text-align:center;color:var(--mute);font-size:13px;line-height:18px}.week i{display:block;border-radius:6px;background:var(--tint)}
 .swipe{position:relative;overflow:hidden}.swipe .under{position:absolute;inset:1px 0 0;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;background:#ff8b8b;color:#2a0808;font-weight:600;visibility:hidden}
 .swipe .row{position:relative;background:#000;touch-action:pan-y;user-select:none;-webkit-user-select:none}.swipe.go .under{visibility:visible}.swipe:not(.drag) .row{transition:transform .18s}
 #toast button{float:right;margin:-11px -8px -11px 12px;min-height:44px;padding:0 10px;text-decoration:underline;font-weight:600}
@@ -68,7 +70,7 @@ input.amt{height:68px;font-size:32px;font-weight:500}
 .chips span{display:flex;align-items:center;min-height:44px;margin:0;padding:0 16px;border:1px solid #55555b;border-radius:22px;color:#fff;font-size:16px}
 .chips input:checked+span{background:#fff;color:#000;border-color:#fff}.chips input:focus-visible+span{outline:2px solid var(--tint);outline-offset:2px}
 fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:8px;color:var(--mute);font-size:15px}
-#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:380px;width:calc(100% - 48px);padding:14px 18px;border-radius:18px;background:var(--hot);color:#1c0d05;font-weight:500;z-index:9}
+#toast{position:fixed;left:max(20px,calc(50vw - 195px));right:max(84px,calc(50vw - 131px));bottom:calc(100px + env(safe-area-inset-bottom));padding:14px 18px;border-radius:18px;background:var(--hot);color:#1c0d05;font-weight:500;z-index:9}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -127,11 +129,11 @@ const RU = {
 'Change account':'Изменить счёт','New savings':'Новые сбережения','New account':'Новый счёт','Balance now':'Остаток сейчас','This is savings, keep it separate':'Это сбережения, считать отдельно','Where it is':'Где лежит','Choose where these savings are.':'Выбери, где лежат эти сбережения.','Enter the balance as a number.':'Впиши остаток числом.','Change credit':'Изменить кредит','New credit':'Новый кредит','How much you owe now':'Сколько ты сейчас должен','Change budget':'Изменить бюджет','New budget':'Новый бюджет','Limit for a month, €':'Лимит на месяц, €','Show it in today’s amount':'Показывать в сумме на сегодня','Enter the limit as a number.':'Впиши лимит числом.','Rent, food, transport, everything you cannot skip. All your savings count towards it.':'Аренда, еда, транспорт, всё, без чего не обойтись. Считаются все сбережения.','One month costs you, €':'Месяц жизни стоит, €','How many months to have ready':'На сколько месяцев нужен запас','Enter at least one month.':'Впиши хотя бы один месяц.','Set budgets':'Поставить бюджеты','Keep budgets as they are':'Оставить как есть','Enter each limit as a number, or leave it empty.':'Впиши каждый лимит числом или оставь пустым.',
 'Budget to live on':'Бюджет на жизнь','Food, transport, fun and everything else you buy, without rent and other regular payments. Balances and payments do not change it.':'Еда, транспорт, развлечения и другие покупки, без аренды и регулярных платежей. Остатки и платежи его не меняют.','For every whole month, €':'На каждый полный месяц, €','Enter what is left as a number, zero or more.':'Впиши остаток числом, ноль или больше.','Fill in at least one amount.':'Заполни хотя бы одну сумму.','Remove this budget':'Убрать этот бюджет','Put money aside':'Отложить деньги','What is left after payments and the money you live on.':'То, что остаётся после платежей и денег на жизнь.','All savings together':'Все сбережения вместе','Change goal':'Изменить цель','New goal':'Новая цель','How much you need':'Сколько нужно','What to count':'Что считать','You need two accounts to move money.':'Для перевода нужны два счёта.','Between your own accounts, to savings, or to exchange currency. It does not count as spending.':'Между своими счетами, в сбережения или для обмена валюты. Тратой не считается.','You received':'Получено','Choose two different accounts.':'Выбери два разных счёта.',
 'Paydays, saving, rates':'Зарплата, сбережения, курсы','Put aside from each income, % (0 to turn off)':'Откладывать с каждого дохода, % (0, чтобы выключить)','Paydays, days of the month':'Дни зарплаты, числа месяца','Enter days from 1 to 31, such as 1, 15.':'Впиши числа от 1 до 31, например 1, 15.','Rates must be above zero.':'Курсы должны быть больше нуля.','The share must be from 0 to 100.':'Доля должна быть от 0 до 100.',
-'Clear history':'Очистить историю','Ticks on payments: this month they will be unticked again':'Галочки на платежах: в этом месяце они снимутся','Monthly summaries and day streaks':'Итоги месяцев и серии дней','Balances on accounts and in savings':'Остатки на счетах и в сбережениях','What you owe on credits':'Долги по кредитам','Budgets, regular payments, goals, wishes and reminders':'Бюджеты, регулярные платежи, цели, желания и напоминания','All your history will disappear, for every month. This cannot be undone.':'Вся история пропадёт, за все месяцы. Вернуть её нельзя.','Yes, clear history':'Да, очистить историю','Delete everything':'Удалить всё','All accounts and savings with their balances':'Все счета и сбережения с остатками','Credits, budgets, goals, wishes and reminders':'Кредиты, бюджеты, цели, желания и напоминания','The whole history':'Вся история','The app will be empty and will open on the first set-up screen. This cannot be undone.':'Приложение станет пустым и откроется на первой настройке. Вернуть ничего нельзя.','Yes, delete everything':'Да, удалить всё','Change move':'Изменить перевод','Undo':'Вернуть','Deleted. The money is back where it was.':'Удалено. Деньги вернулись на место.','credit':'кредит','Payment':'Платёж','Marked as paid earlier. No money was taken. Deleting this removes the tick.':'Отмечено как оплаченное раньше. Деньги не снимались. Если удалить, галочка снимется.'
+'Clear history':'Очистить историю','Ticks on payments: this month they will be unticked again':'Галочки на платежах: в этом месяце они снимутся','Monthly summaries, day streaks and marks of bad habits':'Итоги месяцев, серии дней и отметки вредных привычек','Bad habits':'Вредные привычки','Bad habits this month':'Вредные привычки в этом месяце','Cigarettes':'Сигареты','Alcohol':'Алкоголь','Weed':'Трава','Tap to mark it now. The number is for today.':'Нажми, чтобы отметить сейчас. Цифра: сколько раз сегодня.','Set the price of one':'Указать цену за раз','This month':'В этом месяце','Last time':'Последний раз','never':'не было','How often':'Как часто','Marks':'Отметки','What one costs you: one cigarette, one drink, one smoke. It only counts the total here and is not taken from your accounts.':'Сколько стоит один раз: сигарета, напиток, косяк. Сумма считается только здесь и со счетов не снимается.','Price of one, €':'Цена за раз, €','Use it for past marks too':'Применить и к прошлым отметкам','Time':'Время','Price, €':'Цена, €','Enter the time like 18:30.':'Впиши время, например 18:30.','Deleted.':'Удалено.','Balances on accounts and in savings':'Остатки на счетах и в сбережениях','What you owe on credits':'Долги по кредитам','Budgets, regular payments, goals, wishes and reminders':'Бюджеты, регулярные платежи, цели, желания и напоминания','All your history will disappear, for every month. This cannot be undone.':'Вся история пропадёт, за все месяцы. Вернуть её нельзя.','Yes, clear history':'Да, очистить историю','Delete everything':'Удалить всё','All accounts and savings with their balances':'Все счета и сбережения с остатками','Credits, budgets, goals, wishes and reminders':'Кредиты, бюджеты, цели, желания и напоминания','The whole history':'Вся история','The app will be empty and will open on the first set-up screen. This cannot be undone.':'Приложение станет пустым и откроется на первой настройке. Вернуть ничего нельзя.','Yes, delete everything':'Да, удалить всё','Change move':'Изменить перевод','Undo':'Вернуть','Deleted. The money is back where it was.':'Удалено. Деньги вернулись на место.','credit':'кредит','Payment':'Платёж','Marked as paid earlier. No money was taken. Deleting this removes the tick.':'Отмечено как оплаченное раньше. Деньги не снимались. Если удалить, галочка снимется.'
 };
 // {m} money, {n} number, {M} month, {d} date, {s} currency sign, {x} any text. $1g and $1p are the month's cases, $1[a|b|c] picks the plural form.
 const RU_LIKE = [
-['Tick {x}','Отметить: $1'],['{x} is now in {s}. It has {m}.','«$1» теперь в $2. На счёте $3.'],['Still to pay in {M}: {m}. {n} of {n} done','Осталось заплатить в $1p: $2. Готово $3 из $4'],['Leaves {x}, {s}','Уйдёт: $1, $2'],['Arrives in {x}, {s}','Придёт: $1, $2'],['{M} {n}, {m}','$2 $1g, $3'],['{d}','$1'],['{M} {n}','$1C $2'],['Payday in {n} days?','Зарплата через $1 $1[день|дня|дней]'],['Budget left for {M}, {m}. Tap to change','Остаток бюджета на $1: $2. Нажми, чтобы изменить'],['You can spend today: {m}','Сегодня можно потратить: $1'],['{m} short without new income','Без нового дохода не хватит $1'],['All money and payments, {n} things? to do','Все деньги и платежи, дел: $1'],
+['{x}, {n} today. Tap to add one','$1, сегодня: $2. Нажми, чтобы добавить'],['{m} a year at this pace','$1 в год, если так продолжать'],['{m} each','$1 за раз'],['{n} min ago','$1 мин назад'],['{n} h {n} min ago','$1 ч $2 мин назад'],['{n} days? ago','$1 $1[день|дня|дней] назад'],['{n} a day','$1 в день'],['every {n} days?','раз в $1 $1[день|дня|дней]'],['Marked at (.+)\\.','Отмечено в $1.'],['Last 7 days: (.+)','Последние 7 дней: $1'],['Tick {x}','Отметить: $1'],['{x} is now in {s}. It has {m}.','«$1» теперь в $2. На счёте $3.'],['Still to pay in {M}: {m}. {n} of {n} done','Осталось заплатить в $1p: $2. Готово $3 из $4'],['Leaves {x}, {s}','Уйдёт: $1, $2'],['Arrives in {x}, {s}','Придёт: $1, $2'],['{M} {n}, {m}','$2 $1g, $3'],['{d}','$1'],['{M} {n}','$1C $2'],['Payday in {n} days?','Зарплата через $1 $1[день|дня|дней]'],['Budget left for {M}, {m}. Tap to change','Остаток бюджета на $1: $2. Нажми, чтобы изменить'],['You can spend today: {m}','Сегодня можно потратить: $1'],['{m} short without new income','Без нового дохода не хватит $1'],['All money and payments, {n} things? to do','Все деньги и платежи, дел: $1'],
 ['{x} paused','$1: пауза'],['{x} done','$1: на сегодня всё'],['Until the end of {M}','До конца $1g'],['Still need {x}\\?','Ещё нужно: $1?'],['{M} summary is ready','Готовы итоги $1g'],['Set {M} budgets from {M}','Бюджеты на $1 по тратам $2g'],['Put {m} aside','Отложить $1'],['{n} payments? to make now','$1 $1[платёж|платежа|платежей] пора сделать'],['{n} payments? on {d}','$1 $1[платёж|платежа|платежей] $2'],['{m} spent this month','$1 потрачено в этом месяце'],['{n} days? in a row without purchases','$1 $1[день|дня|дней] подряд без покупок'],['{n} wish(?:es)? on pause','$1 $1[желание|желания|желаний] на паузе'],
 ['Advice: no more than {m} until the end of {M}','Совет: не больше $1 до конца $2g'],['Advice: about {m} until the end of {M}','Совет: около $1 до конца $2g'],['That is your pace from last month, and your money allows it. That is about {m} a day.','Так ты тратил в прошлом месяце, и денег на это хватает. Это около $1 в день.'],['You have {m}. {m} is for payments, {m} is worth putting aside. New income will raise it. That is about {m} a day.','У тебя $1. На платежи $2, отложить стоит $3. Новый доход поднимет сумму. Это около $4 в день.'],['You have {m}. {m} is for payments. New income will raise it. That is about {m} a day.','У тебя $1. На платежи $2. Новый доход поднимет сумму. Это около $3 в день.'],['You have {m}. {m} is worth putting aside. New income will raise it. That is about {m} a day.','У тебя $1. Отложить стоит $2. Новый доход поднимет сумму. Это около $3 в день.'],['You have {m}. New income will raise it. That is about {m} a day.','У тебя $1. Новый доход поднимет сумму. Это около $2 в день.'],['You have {m}, and {m} is needed for payments. Come back after your next income.','У тебя $1, а на платежи нужно $2. Вернись к этому после следующего дохода.'],['Use {m}','Поставить $1'],
 ['{x} is {m} over budget. Better to slow down until {M} 1.','$1: бюджет превышен на $2. Лучше притормозить до 1 $3g.'],['{x} is going fast: {n}% used with {n} days to go.','$1: уходит быстро. Потрачено $2%, а впереди ещё $3 $3[день|дня|дней].'],
@@ -200,12 +202,14 @@ const write = (id, patch) => { const ok = store({ ...docs, [id]: prune(merge(doc
 const cfg = (patch) => write('config', patch);
 
 /* ---------- money maths ---------- */
-let C, TX;
+let C, TX, HB;
 const items = (o) => Object.entries(o || {}).filter(([, v]) => v && !v.x).map(([id, v]) => ({ id, ...v })).sort((a, b) => (a.o || 0) - (b.o || 0));
 const load = () => {
   C = docs.config;
-  TX = [];
+  TX = []; HB = [];
   for (const id in docs) if (id.startsWith('m-')) for (const [k, t] of Object.entries(docs[id].tx || {})) if (t && t.at >= (C?.cut || 0)) TX.push({ id: k, m: id.slice(2), ...t });
+  for (const id in docs) if (id.startsWith('m-')) for (const [k, h] of Object.entries(docs[id].hb || {})) if (h && HAB[h.h] && h.at >= (C?.cut || 0)) HB.push({ id: k, m: id.slice(2), ...h });
+  HB.sort((a, b) => (a.d + a.t) < (b.d + b.t) ? 1 : -1);
   TX.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : b.at - a.at);
 };
 const rate = (c) => c === 'EUR' ? 1 : C.rt?.[c] || 1;
@@ -307,6 +311,13 @@ const PATH = {
   back: '<path d="M19 12H5M11 6l-6 6 6 6"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', more: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   plus: '<path d="M12 4v16M4 12h16"/>', minus: '<path d="M4 12h16"/>', swap: '<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>'
 };
+const stopSign = '<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><polygon points="45.71,32.99 32.99,45.71 15.01,45.71 2.29,32.99 2.29,15.01 15.01,2.29 32.99,2.29 45.71,15.01" fill="#fff"/><polygon points="43.68,32.15 32.15,43.68 15.85,43.68 4.32,32.15 4.32,15.85 15.85,4.32 32.15,4.32 43.68,15.85" fill="#c4161c"/><text x="24" y="29.2" text-anchor="middle" fill="#fff" font-family="Onest,Arial,sans-serif" font-size="14" font-weight="700" textLength="33" lengthAdjust="spacingAndGlyphs">STOP</text></svg>';
+const HAB = {
+  cig: { n: 'Cigarettes', svg: '<g fill="none" stroke="#b9b9be" stroke-width="2.4" stroke-linecap="round"><path d="M39 23c0-4-5-4-5-8s4-4 4-8M44 23c0-6-4-6-4-9"/></g><rect x="3" y="29" width="13" height="9" rx="1.5" fill="#e39a4f"/><path d="M16 29h23v9H16z" fill="#f4f4f5"/><path d="M39 29h4a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 43 38h-4z" fill="#ff6b4a"/>' },
+  beer: { n: 'Alcohol', svg: '<path d="M33 20h5a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5h-5" fill="none" stroke="#f4f4f5" stroke-width="3.4"/><path d="M9 16h25v24a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4z" fill="#f2b233"/><path d="M15.5 25v12M21.5 25v12M27.5 25v12" stroke="#c98212" stroke-width="2.6" stroke-linecap="round"/><path d="M8 20a5.5 5.5 0 0 1 3-10 7 7 0 0 1 12.500-3A6 6 0 0 1 33 11a5 5 0 0 1 1.500 9.500c-2 .8-3.500-.5-5-.5s-3 1.500-5.500 1.500S20 20 18 20s-3 2.500-5.500 2.500S9.500 21 8 20z" fill="#f4f4f5"/>' },
+  weed: { n: 'Weed', svg: '<path d="M24.0 33.0L26.0 28.6L26.8 26.0L26.7 22.9L27.7 20.2L26.3 17.1L27.2 14.4L25.3 11.2L25.8 8.6L24.0 4.0L22.2 8.6L22.7 11.2L20.8 14.4L21.7 17.1L20.3 20.2L21.3 22.9L21.2 26.0L22.0 28.6ZM24.0 33.0L23.4 28.9L22.7 26.6L21.1 24.4L20.6 22.0L18.0 20.4L17.4 18.1L14.5 16.8L13.6 14.7L10.0 12.3L10.9 16.5L12.5 18.1L12.7 21.3L14.6 22.8L15.1 25.7L17.1 27.1L18.6 29.4L20.4 30.9ZM24.0 33.0L27.6 30.9L29.4 29.4L30.9 27.1L32.9 25.7L33.4 22.8L35.3 21.3L35.5 18.1L37.1 16.5L38.0 12.3L34.4 14.7L33.5 16.8L30.6 18.1L30.0 20.4L27.4 22.0L26.9 24.4L25.3 26.6L24.6 28.9ZM24.0 33.0L22.0 30.4L20.7 29.2L18.7 28.5L17.5 27.0L15.2 27.1L13.9 25.8L11.4 26.3L10.0 25.3L6.6 25.3L8.9 27.8L10.6 28.1L11.9 30.3L13.7 30.4L15.2 32.2L17.1 32.1L19.0 33.1L20.8 33.2ZM24.0 33.0L27.2 33.2L29.0 33.1L30.9 32.1L32.8 32.2L34.3 30.4L36.1 30.3L37.4 28.1L39.1 27.8L41.4 25.3L38.0 25.3L36.6 26.3L34.1 25.8L32.8 27.1L30.5 27.0L29.3 28.5L27.3 29.2L26.0 30.4ZM24.0 33.0L22.1 32.3L21.1 32.1L19.9 32.5L18.8 32.1L17.8 33.1L16.7 32.9L15.8 34.2L14.8 34.1L13.3 35.5L15.2 36.0L16.1 35.5L17.5 36.3L18.4 35.6L19.7 36.0L20.6 35.3L21.8 35.1L22.6 34.4ZM24.0 33.0L25.4 34.4L26.2 35.1L27.4 35.3L28.3 36.0L29.6 35.6L30.5 36.3L31.9 35.5L32.8 36.0L34.7 35.5L33.2 34.1L32.2 34.2L31.3 32.9L30.2 33.1L29.2 32.1L28.1 32.5L26.9 32.1L25.9 32.3Z" fill="#5dbb63" stroke="#5dbb63" stroke-width=".6" stroke-linejoin="round"/><path d="M24 31v13" stroke="#5dbb63" stroke-width="2.2" stroke-linecap="round"/>' }
+};
+const habIcon = (k, n = 60) => `<svg width="${n}" height="${n}" viewBox="0 0 48 48" aria-hidden="true">${HAB[k].svg}</svg>`;
 const icon = (k, n = 26, w = 1.8) => `<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATH[k]}</svg>`;
 const view = () => location.hash.slice(1) || 'today';
 const back = (to = 'today') => `<a class="ico" style="margin-left:-9px" href="#${to}" aria-label="Back">${icon('back')}</a>`;
@@ -332,11 +343,12 @@ V.today = () => {
   ${o.end < 0 ? `<p class="hot" style="font-size:15px">${money(Math.round(-o.end))} short without new income</p>` : ''}</section>`
   : `<section class="today stack" style="padding-bottom:22px"><h2>How much do you want to live on in a month?</h2><p style="padding:0">Food, transport, fun. Without rent and other regular payments.</p><button class="btn" style="background:#000;color:#fff" data-a="living">Set the amount</button></section>`}
   ${last.length ? `<section>${last.map((x) => `<div class="swipe"><div class="under" aria-hidden="true">Delete</div><button class="row" style="min-height:62px" data-a="tx" data-v="${x.m}/${x.id}"><span>${esc(txName(x))}<span class="mute" style="display:block;font-size:14px">${esc(when(x.d))}</span></span><b style="${x.k === 'in' ? 'color:var(--tint)' : ''}">${x.k === 'in' ? '+' : x.k === 'move' ? '' : '−'}${sumText(x)}</b></button></div>`).join('')}</section>` : ''}
-  <nav class="dock"><a href="#options" aria-label="Settings">${icon('gear', 31, 1.6)}</a>
-  <button data-a="move" aria-label="Move money">${icon('swap', 31, 1.7)}</button>
-  <a class="menu" href="#overview" aria-label="All money and payments${n ? ', ' + plural(n, 'thing') + ' to do' : ''}">${icon('more', 28, 2)}${n ? `<span class="badge">${n}</span>` : ''}</a>
-  <button data-a="income" aria-label="Add income">${icon('plus', 36, 1.8)}</button>
-  <button data-a="expense" aria-label="Add expense">${icon('minus', 36, 1.8)}</button></nav>`;
+  <nav class="dock"><button data-a="income" aria-label="Add income">${icon('plus', 36, 1.8)}</button>
+  <button data-a="move" aria-label="Move money">${icon('swap', 34, 1.7)}</button>
+  <button data-a="expense" aria-label="Add expense">${icon('minus', 36, 1.8)}</button>
+  <div class="side"><a href="#options" aria-label="Settings">${icon('gear', 31, 1.6)}</a>
+  <a href="#overview" aria-label="All money and payments${n ? ', ' + plural(n, 'thing') + ' to do' : ''}">${icon('more', 32, 1.8)}${n ? `<span class="badge">${n}</span>` : ''}</a>
+  <a href="#habits" aria-label="Bad habits">${stopSign}</a></div></nav>`;
 };
 V.overview = () => {
   const { t, m, prev, late, soon, rem, ripe, old, sum } = todo(), o = outlook(), hold = spare(), run = streak().now;
@@ -417,6 +429,31 @@ const holdings = () => {
   <section class="panel"><div class="head"><h2>Savings</h2><button class="ico" data-a="wallet" data-v="+" aria-label="Add">${icon('plus')}</button></div>${savings().length ? `<div style="margin:0 0 12px"><div style="font-size:32px;line-height:38px;font-weight:500">${money(Math.round(conv(total(savings()), 'EUR', 'USD')), 'USD')}</div><div class="mute">all savings together, in dollars</div></div>` : ''}${savings().map(acc).join('') || '<p class="mute">No savings yet.</p>'}</section>
   <section class="panel"><div class="head"><h2>Safety cushion</h2><button class="link" data-a="cushion">${C.cu?.need ? 'Change' : 'Set up'}</button></div>${cushion()}</section>
   <section class="panel"><div class="head"><h2>Saving for</h2><button class="ico" data-a="goal" aria-label="Add">${icon('plus')}</button></div><div class="stack">${items(C.g).map((g) => { const got = goalHas(g); return `<button style="width:100%;min-height:44px" data-a="goal" data-v="${g.id}"><span style="display:flex;justify-content:space-between;gap:12px"><span>${esc(g.n)}</span><span><b>${money(Math.floor(got), g.c)}</b><span class="mute" style="font-size:14px;margin-left:8px">of ${money(g.t, g.c)}</span></span></span>${bar(got / g.t * 100, '#fff')}<span class="mute" style="display:block;margin-top:6px;font-size:14px">${got >= g.t ? 'Reached' : money(Math.ceil(g.t - got), g.c) + ' to go'}</span></button>`; }).join('') || '<p class="mute">Add a goal and see how close you are.</p>'}</div></section>`;
+};
+// Marks of bad habits. The cost comes from the price of one, and is not taken from any account.
+const clock = () => { const d = new Date(); return p2(d.getHours()) + ':' + p2(d.getMinutes()); };
+const ago = (h) => {
+  const min = Math.max(0, Math.round((new Date(today() + 'T' + clock()) - new Date(h.d + 'T' + h.t)) / 6e4));
+  return min < 60 ? min + ' min ago' : min < 1440 ? Math.floor(min / 60) + ' h ' + min % 60 + ' min ago' : plural(Math.floor(min / 1440), 'day') + ' ago';
+};
+V.habits = () => {
+  const t = today(), m = mk(t), now = HB.filter((h) => h.m === m), cost = now.reduce((s, h) => s + (h.p || 0), 0), first = HB.length ? HB[HB.length - 1].d : t;
+  const span = (from) => days(from > m + '-01' ? from : m + '-01', t) + 1, year = span(first) >= 3 && cost > 0 ? cost / span(first) * 365 : 0;
+  const week = Array.from({ length: 7 }, (_, i) => { const x = new Date(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8) - 6 + i); return { d: x.getFullYear() + '-' + p2(x.getMonth() + 1) + '-' + p2(x.getDate()), w: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][x.getDay()] }; });
+  return `<header class="top">${back()}</header>
+  <section><h1 class="mute" style="font-weight:400">Bad habits this month</h1><div class="big">${money(cost)}</div>${year ? `<p class="mute">${money(Math.round(year))} a year at this pace</p>` : ''}</section>
+  <section class="tri">${Object.keys(HAB).map((k) => { const n = HB.filter((h) => h.h === k && h.d === t).length; return `<button data-a="habit" data-v="${k}" aria-label="${HAB[k].n}, ${n} today. Tap to add one">${habIcon(k)}<b>${n}</b></button>`; }).join('')}</section>
+  <p class="mute" style="text-align:center;margin-top:-14px">Tap to mark it now. The number is for today.</p>
+  ${Object.keys(HAB).map((k) => {
+    const all = HB.filter((h) => h.h === k), mine = all.filter((h) => h.m === m), sum = mine.reduce((s, h) => s + (h.p || 0), 0), c = week.map((w) => all.filter((h) => h.d === w.d).length), top = Math.max(1, ...c), pr = C.hp?.[k];
+    const rate = all.length ? mine.length / span(all[all.length - 1].d) : 0;
+    return `<section class="panel"><div class="head">${habIcon(k, 36)}<button class="link" data-a="price" data-v="${k}">${pr > 0 ? money(pr) + ' each' : 'Set the price of one'}</button></div>
+    <div class="row"><span>This month</span><span><span class="mute" style="font-size:14px;margin-right:10px">${plural(mine.length, 'time')}</span><b>${money(sum)}</b></span></div>
+    <div class="row"><span>Last time</span><b>${all.length ? ago(all[0]) : 'never'}</b></div>
+    ${mine.length ? `<div class="row"><span>How often</span><b>${rate >= 1 ? (Math.round(rate * 10) / 10) + ' a day' : 'every ' + plural(Math.round(1 / rate), 'day')}</b></div>` : ''}
+    <div class="week" role="img" aria-label="Last 7 days: ${c.join(', ')}">${week.map((w, i) => `<span>${c[i] || ''}<i style="height:${c[i] ? Math.max(4, c[i] / top * 34) : 2}px;${c[i] ? '' : 'background:#3a3a3f'}"></i>${w.w}</span>`).join('')}</div></section>`;
+  }).join('')}
+  ${HB.length ? `<section><h2 style="margin-bottom:12px">Marks</h2>${HB.slice(0, 20).map((h) => `<div class="swipe"><div class="under" aria-hidden="true">Delete</div><button class="row" data-a="mark" data-v="${h.m}/${h.id}" aria-label="${HAB[h.h].n}, ${dName(h.d)}, ${h.t}"><span style="display:flex;align-items:center;gap:14px">${habIcon(h.h, 32)}<span>${h.d === t ? 'Today' : dName(h.d)}, ${h.t}</span></span><b>${h.p ? money(h.p) : ''}</b></button></div>`).join('')}</section>` : ''}`;
 };
 V.options = () => `<header class="top">${back()}</header>
   <h1 style="font-size:32px;line-height:38px;font-weight:500;letter-spacing:-.5px">Settings</h1>
@@ -771,11 +808,11 @@ const A = {
   },
   basics: () => ask({ title: 'Paydays, saving, rates', fields: [{ k: 'sf', l: 'Put aside from each income, % (0 to turn off)', t: 'num', v: share() }, { k: 'pd', l: 'Paydays, days of the month', t: 'text', v: (C.pd || [1, 15]).join(', ') }, { k: 'u', l: '₴ for 1 €', t: 'num', v: rate('UAH') }, { k: 's', l: '$ for 1 €', t: 'num', v: rate('USD') }],
     save: (v) => { const pd = v.pd.split(/[^\d]+/).filter(Boolean).map(Number); if (!pd.length || pd.some((d) => d < 1 || d > 31)) return 'Enter days from 1 to 31, such as 1, 15.'; if (!(v.u > 0 && v.s > 0)) return 'Rates must be above zero.'; if (v.sf === null || v.sf < 0 || v.sf > 100) return 'The share must be from 0 to 100.'; cfg({ sf: v.sf, pd: [...new Set(pd)], rt: { UAH: v.u, USD: v.s } }); } }),
-  clear: () => twice({ title: 'Clear history', gone: [plural(TX.length, 'record').replace(/^1 records$/, '1 record') + ': expenses, income, moves and credit payments', 'Ticks on payments: this month they will be unticked again', 'Monthly summaries and day streaks'], stays: ['Balances on accounts and in savings', 'What you owe on credits', 'Budgets, regular payments, goals, wishes and reminders'],
+  clear: () => twice({ title: 'Clear history', gone: [plural(TX.length, 'record').replace(/^1 records$/, '1 record') + ': expenses, income, moves and credit payments', 'Ticks on payments: this month they will be unticked again', 'Monthly summaries, day streaks and marks of bad habits'], stays: ['Balances on accounts and in savings', 'What you owe on credits', 'Budgets, regular payments, goals, wishes and reminders'],
     last: 'All your history will disappear, for every month.', yes: 'Yes, clear history',
     run: () => {
       const map = (o, f) => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v).map(([id, v]) => [id, f({ id, ...v })])), months = Object.keys(docs).filter((d) => d.startsWith('m-'));
-      const patch = { cut: Date.now(), v0: today(), w: map(C.w, (w) => ({ s: bal(w) })), k: map(C.k, (k) => ({ t: owed(k) })) }, gone = months.map((d) => [d, { tx: Object.fromEntries(Object.keys(docs[d].tx || {}).map((id) => [id, null])) }]);
+      const patch = { cut: Date.now(), v0: today(), w: map(C.w, (w) => ({ s: bal(w) })), k: map(C.k, (k) => ({ t: owed(k) })) }, gone = months.map((d) => [d, { tx: Object.fromEntries(Object.keys(docs[d].tx || {}).map((id) => [id, null])), hb: Object.fromEntries(Object.keys(docs[d].hb || {}).map((id) => [id, null])) }]);
       cfg(patch); gone.forEach(([d, p]) => write(d, p));
     } }),
   language: () => ask({ title: 'Language', fields: [{ k: 'l', l: 'Language', t: 'chips', o: [['en', 'English'], ['ru', 'Русский']], v: lang }], save: (v) => { setTimeout(() => setLang(v.l)); } }),
@@ -797,6 +834,31 @@ const A = {
         write('m-' + m, { tx: { [id]: { a: v.a, w: v.w, e: r2(eur(v.a, c)), ba: conv(v.a, c, t.bc) } } });
       }, del: () => dropTx(t) });
   },
+  habit: (k) => {
+    const id = newId(), m = mk(today());
+    if (write('m-' + m, { hb: { [id]: { h: k, d: today(), t: clock(), p: C.hp?.[k] || 0, at: Date.now() } } })) toast('Marked at ' + clock() + '.', true, () => write('m-' + m, { hb: { [id]: null } }));
+  },
+  price: (k) => ask({ title: HAB[k].n, note: 'What one costs you: one cigarette, one drink, one smoke. It only counts the total here and is not taken from your accounts.', fields: [{ k: 'p', l: 'Price of one, €', t: 'num', big: 1, v: C.hp?.[k] || '' }, ...(HB.some((h) => h.h === k) ? [{ k: 'all', l: 'Use it for past marks too', t: 'chk', v: !(C.hp?.[k] > 0) }] : [])],
+    save: (v) => {
+      if (!(v.p > 0)) return NEED;
+      cfg({ hp: { [k]: v.p } });
+      if (v.all) { const by = {}; HB.filter((h) => h.h === k).forEach((h) => { (by[h.m] ||= {})[h.id] = { p: v.p }; }); for (const m in by) write('m-' + m, { hb: by[m] }); }
+    } }),
+  mark: (v) => {
+    const [m, id] = v.split('/'), h = HB.find((x) => x.m === m && x.id === id); if (!h) return;
+    ask({ title: HAB[h.h].n, fields: [{ k: 'd', l: 'Date', t: 'date', v: h.d }, { k: 't', l: 'Time', t: 'text', v: h.t }, { k: 'p', l: 'Price, €', t: 'num', v: h.p || '' }],
+      save: (x) => {
+        const q = x.t.match(/^(\d{1,2})[:.](\d{2})$/); if (!q || q[1] > 23 || q[2] > 59) return 'Enter the time like 18:30.';
+        if (!okDate(x.d)) return 'Choose a date that is not in the future.'; if (x.p < 0) return NEED;
+        const body = { h: h.h, d: x.d, t: p2(+q[1]) + ':' + q[2], p: x.p || 0, at: h.at };
+        write('m-' + mk(x.d), { hb: { [id]: body } }); if (mk(x.d) !== m) write('m-' + m, { hb: { [id]: null } });
+      }, del: () => A.unmark(v), delOnce: true });
+  },
+  unmark: (v) => {
+    const [m, id] = v.split('/'), h = HB.find((x) => x.m === m && x.id === id); if (!h) return;
+    const { id: _, m: __, ...body } = h; write('m-' + m, { hb: { [id]: null } });
+    toast('Deleted.', true, () => write('m-' + m, { hb: { [id]: body } }));
+  },
   erase: (v) => {
     const [m, id] = v.split('/'), t = TX.find((x) => x.m === m && x.id === id); if (!t) return;
     const { id: _, m: __, ...body } = t; dropTx(t);
@@ -815,7 +877,7 @@ document.addEventListener('pointermove', (e) => {
 const letGo = (e) => {
   if (!pull) return; const { row, box, dx, on } = pull; pull = null; if (!on) return;
   swiped = Date.now(); box.classList.remove('drag');
-  if (e.type === 'pointerup' && dx < -Math.min(130, row.offsetWidth * .35)) { A.erase(row.dataset.v); return; }
+  if (e.type === 'pointerup' && dx < -Math.min(130, row.offsetWidth * .35)) { (row.dataset.a === 'mark' ? A.unmark : A.erase)(row.dataset.v); return; }
   row.style.transform = ''; setTimeout(() => box.classList.remove('go'), 200);
 };
 document.addEventListener('pointerup', letGo); document.addEventListener('pointercancel', letGo);
@@ -845,7 +907,7 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('input', (e) => { const f = e.target.closest?.('#setup'); if (f) { delete f.dataset.sure; $('#su-err').hidden = true; } });
 addEventListener('hashchange', () => { billErr = null; if (view() !== 'history') hist = { m: null, d: null }; render(); });
 let seen = today(); const tickDay = () => { if (today() !== seen) { seen = today(); if (C?.v) render(); } };
-document.addEventListener('visibilitychange', tickDay); setInterval(tickDay, 60000);
+document.addEventListener('visibilitychange', tickDay); setInterval(() => { tickDay(); if (C?.v && view() === 'habits' && !sheet.open && !pull) render(); }, 60000);
 
 /* ---------- start ---------- */
 addEventListener('storage', (e) => { if (e.key === KEY) { readAll(); render(); } });
