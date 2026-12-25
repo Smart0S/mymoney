@@ -47,7 +47,7 @@ a,.link{color:var(--tint);text-decoration:none}
 .log .swipe .row{background:#0b0b0d}.log .swipe:first-child .row{border-top-color:transparent}
 .side{display:flex;flex-direction:column;align-items:center;flex:none;margin:auto 0 0 auto}.side{gap:4px;margin-right:-8px!important}.side a{position:relative;display:grid;place-items:center;width:48px;height:48px}
 .dock{flex:none;display:flex;justify-content:center;gap:12px}.dock button{display:grid;place-items:center;width:76px;height:56px}
-.dock button,.side a{color:#b796ff}.dock svg,.side svg{filter:drop-shadow(0 0 5px rgb(150 110 255/.4))}.side .stop{color:#ff6474}.side .stop svg{filter:drop-shadow(0 0 5px rgb(255 70 90/.4))}.dock button:active,.side a:active{opacity:.55}
+.dock button,.side a{color:#fff}.dock button:active,.side a:active{opacity:.55}
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.tri button{display:grid;justify-items:center;align-content:center;gap:8px;min-height:132px;border:1px solid #2e2e33;border-radius:26px;background:#121214}.tri button:active{background:#231a3a}
 .tri b{font-size:24px;line-height:28px}.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:74px;margin-top:14px;text-align:center;color:var(--mute);font-size:13px;line-height:18px}.week i{display:block;border-radius:6px;background:var(--tint)}
 .swipe{position:relative;overflow:hidden}.swipe .under{position:absolute;inset:1px 0 0;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;background:#ff8b8b;color:#2a0808;font-weight:600;visibility:hidden}
@@ -361,7 +361,7 @@ V.today = () => {
   <div class="mid">${last.length ? `<section class="log" tabindex="0" aria-label="This month">${last.map((x) => `<div class="swipe"><div class="under" aria-hidden="true">Delete</div><button class="row" style="min-height:62px" data-a="tx" data-v="${x.m}/${x.id}"><span>${esc(txName(x))}<span class="mute" style="display:block;font-size:14px">${esc(withTime(when(x.d), x))}</span></span><b style="${x.k === 'in' ? 'color:var(--tint)' : ''}">${x.k === 'in' ? '+' : x.k === 'move' ? '' : '−'}${sumText(x)}</b></button></div>`).join('')}</section>` : ''}
   <div class="side"><a href="#options" aria-label="Settings">${icon('gear', 28, 2)}</a>
   <a href="#overview" aria-label="All money and payments${n ? ', ' + plural(n, 'thing') + ' to do' : ''}">${icon('more', 29, 2.8)}${n ? `<span class="badge">${n}</span>` : ''}</a>
-  <a class="stop" href="#habits" aria-label="Bad habits">${icon('stop', 28, 2)}</a></div></div>
+  <a href="#habits" aria-label="Bad habits">${icon('stop', 28, 2)}</a></div></div>
   <nav class="dock"><button data-a="income" aria-label="Add income">${icon('plus', 36, 2.8)}</button>
   <button data-a="move" aria-label="Move money">${icon('swap', 35, 2.5)}</button>
   <button data-a="expense" aria-label="Add expense">${icon('minus', 36, 2.8)}</button></nav>`;
