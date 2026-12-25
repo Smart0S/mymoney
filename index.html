@@ -78,33 +78,30 @@ input.amt{height:68px;font-size:32px;font-weight:500}
 .chips input:checked+span{background:#fff;color:#000;border-color:#fff}.chips input:focus-visible+span{outline:2px solid var(--tint);outline-offset:2px}
 fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:8px;color:var(--mute);font-size:15px}
 #toast{position:fixed;left:max(20px,calc(50vw - 195px));right:max(84px,calc(50vw - 131px));top:calc(var(--h) - 100px - env(safe-area-inset-bottom));transform:translateY(-100%);padding:14px 18px;border-radius:18px;background:var(--hot);color:#1c0d05;font-weight:500;z-index:9}
-/* Glass style: soft light behind, translucent panels with a bright edge above. The plain black style is the rules before this. */
-#glow{display:none}
-.glass{--mute:#c9c6d6;--line:rgb(255 255 255/.13);--g:linear-gradient(145deg,rgb(255 255 255/.17),rgb(255 255 255/.05) 45%,rgb(255 255 255/.09));--edge:inset 0 1px 0 rgb(255 255 255/.38),inset 1px 0 0 rgb(255 255 255/.1),inset 0 -1px 0 rgb(255 255 255/.1),0 10px 30px rgb(0 0 0/.28)}
-.glass body{background:transparent}
-.glass #glow{display:block;position:fixed;z-index:-1;top:0;left:0;right:0;height:var(--h);background:radial-gradient(75% 38% at 12% 10%,rgb(116 72 232/.62),transparent),radial-gradient(70% 36% at 102% 40%,rgb(36 108 232/.5),transparent),radial-gradient(80% 36% at 10% 70%,rgb(190 48 140/.34),transparent),radial-gradient(80% 34% at 82% 102%,rgb(108 70 235/.55),transparent),#07050f}
-.glass :is(.panel,.log,.hero .day,.tri button,.dock,.side,section>.card,.two>.card,section.card,button.card){border:1px solid rgb(255 255 255/.15);background:var(--g);box-shadow:var(--edge);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%)}
-.glass .panel .card{border:0;background:rgb(255 255 255/.08);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.glass .hero .day{background:linear-gradient(145deg,rgb(178 140 255/.42),rgb(130 90 240/.2));color:#fff}
-.glass :is(section.card,.card)[style*="--hot"]{background:linear-gradient(145deg,rgb(255 160 113/.92),rgb(255 130 90/.8))!important}.glass .card[style*="--tint"]{background:linear-gradient(145deg,rgb(203 176 255/.92),rgb(170 130 255/.8))!important}
-.glass .panel.bad{background:linear-gradient(145deg,rgb(255 90 100/.26),rgb(255 90 100/.1));border-color:rgb(255 130 135/.35)}.glass .panel.bad .row{border-color:rgb(255 130 135/.25)}.glass .red{color:#ffb3b3}
-.glass .swipe .row{background:transparent}.glass .swipe.go .row{background:#2a2145}
+/* Glass style: an even matte fill and a rounded, raised rim all the way around. No light spots. The plain black style is the rules before this. */
+.glass{--mute:#adadb4;--line:rgb(255 255 255/.09);--matte:#161618;--c:255 255 255;
+--depth:inset 0 0 0 1px rgb(0 0 0/.35),inset 0 2px 3px rgb(255 255 255/.1),inset 0 -2px 3px rgb(255 255 255/.05),inset 0 0 18px rgb(255 255 255/.035),0 6px 18px rgb(0 0 0/.5)}
+.glass :is(.panel,.log,.hero .day,.tri button,.dock,.side,section>.card,.two>.card,section.card,button.card,.btn.line,dialog>form){--rim:conic-gradient(from calc(var(--a,0)*1deg),rgb(var(--c)/.85),rgb(var(--c)/.2) 42deg,rgb(var(--c)/.12) 120deg,rgb(var(--c)/.5) 180deg,rgb(var(--c)/.12) 240deg,rgb(var(--c)/.2) 318deg,rgb(var(--c)/.85));border:1.5px solid transparent;background:linear-gradient(var(--matte),var(--matte)) padding-box,var(--rim) border-box;box-shadow:var(--depth)}
+.glass .hero .day{--matte:#2a2044;--c:206 180 255;color:#e2d5ff}
+.glass .panel .card{border:0;background:#212124;box-shadow:none}
+.glass section.card[style*="--hot"]{--matte:#ffa071;--c:255 226 208;background:linear-gradient(var(--matte),var(--matte)) padding-box,var(--rim) border-box!important}
+.glass .card[style*="--tint"]{--matte:#c3a6ff;--c:245 238 255;background:linear-gradient(var(--matte),var(--matte)) padding-box,var(--rim) border-box!important}
+.glass .panel.bad{--matte:#21100f;--c:255 135 135}
+.glass .swipe .row{background:var(--matte)}.glass section:not(.log)>.swipe .row{background:#000}
 .glass .dock{align-self:center;gap:4px;padding:4px 10px;border-radius:40px}.glass .side{padding:6px 3px;gap:0;border-radius:32px;margin-right:0!important}.glass .side a{width:50px}
-.glass .btn.line{border-color:rgb(255 255 255/.24);background:var(--g);box-shadow:var(--edge)}.glass .bar{background:rgb(255 255 255/.15)}
-.glass dialog{background:rgb(4 2 10/.42)}.glass dialog>form{border:1px solid rgb(255 255 255/.16);border-bottom:0;background:linear-gradient(160deg,rgb(70 56 112/.66),rgb(26 20 44/.76));box-shadow:inset 0 1px 0 rgb(255 255 255/.4);-webkit-backdrop-filter:blur(34px) saturate(180%);backdrop-filter:blur(34px) saturate(180%)}
-.glass :is(input,select){border-color:rgb(255 255 255/.2);background-color:rgb(0 0 0/.28)}.glass option{background:#1a1428}.glass input::placeholder{color:#b5b1c6}.glass dialog .card{background:rgb(255 255 255/.1)!important}
-.glass .chips span{border-color:rgb(255 255 255/.24);background:rgb(255 255 255/.08)}.glass .chips input:checked+span{background:#fff}
-.glass #toast{background:rgb(200 172 255/.86)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-.glass:not(.color){--mute:#aeaeb4;--g:radial-gradient(130% 100% at 0 0,rgb(255 255 255/.17),transparent 52%),radial-gradient(100% 90% at 100% 100%,rgb(255 255 255/.09),transparent 58%),rgb(255 255 255/.035)}
-.glass:not(.color) #glow{background:#000}.glass:not(.color) .swipe.go .row{background:#1b1b1e}.glass:not(.color) option{background:#1b1b1e}.glass:not(.color) input::placeholder{color:#98989f}
-.glass:not(.color) dialog{background:rgb(0 0 0/.55)}.glass:not(.color) dialog>form{background:radial-gradient(110% 60% at 0 0,rgb(255 255 255/.13),transparent 60%),rgb(24 24 27/.8)}
-@media(prefers-reduced-transparency:reduce){.glass :is(.panel,.log,.dock,.side,.tri button,dialog>form){background:#1c162c!important}}
+.glass .tri button:active{--matte:#231a3a}
+.glass dialog>form{--matte:#1a1a1d;border-bottom:0}.glass :is(input,select){border-color:#3f3f45;background-color:#0c0c0e;box-shadow:inset 0 2px 4px rgb(0 0 0/.6)}.glass dialog .card{border:0;background:#26262a!important;box-shadow:none}
+.glass .chips span{border-color:#46464d;background:#242428}.glass .chips input:checked+span{background:#fff}
+/* Movement: things press in and spring back, screens and sheets float into place */
+.glass :is(.dock button,.side a,.tri button,.btn,.ico,.hero button){transition:transform .45s cubic-bezier(.3,1.9,.5,1)}.glass :is(.dock button,.side a,.ico):active{transform:scale(1.28);transition-duration:.12s;opacity:1}.glass :is(.tri button,.btn,.hero button):active{transform:scale(.95);transition-duration:.1s}
+@keyframes float{from{opacity:0;transform:translateY(26px) scale(.965)}}@keyframes lift{from{transform:translateY(60%) scale(.97)}}@keyframes dim{from{background:transparent}}
+.glass .enter>*{animation:float .5s cubic-bezier(.22,1.25,.4,1) backwards}.glass .enter>:nth-child(2){animation-delay:.03s}.glass .enter>:nth-child(3){animation-delay:.06s}.glass .enter>:nth-child(n+4){animation-delay:.09s}
+.glass dialog[open]{animation:dim .3s}.glass dialog[open]>form{animation:lift .42s cubic-bezier(.2,.9,.3,1)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div id="glow" aria-hidden="true"></div>
 <main id="app"><p class="mute"></p></main>
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 <div id="toast" role="status" hidden></div>
@@ -156,7 +153,7 @@ const RU = {
 'All your money':'Все твои деньги','Without savings':'Без сбережений','In savings':'В сбережениях','You have, without savings':'Есть, без сбережений','Payments still to make':'Ещё заплатить','Budget still to spend':'Остаток бюджета','Will be left':'Останется','New income is not counted.':'Новый доход не учтён.','Your money does not cover this month yet. New income is not counted.':'Денег на этот месяц пока не хватает. Новый доход не учтён.','Payday is today':'Сегодня зарплата','All payments are done':'Все платежи сделаны','Add your regular payments':'Добавь регулярные платежи','Want something expensive?':'Хочешь что-то дорогое?','Time to save a copy of your data':'Пора сохранить копию данных',
 'Subscriptions in a year':'Подписки за год','paid earlier, no money taken':'оплачено раньше, деньги не сняты','Add payment':'Добавить платёж','On your accounts now':'Сейчас на счетах','Nothing planned this month':'В этом месяце платежей нет','Taken for deleted payments':'Списано за удалённые платежи','Add rent, subscriptions and other payments that repeat every month. Each one remembers the account it is paid from.':'Добавь аренду, подписки и другие платежи, которые повторяются каждый месяц. Каждый помнит, с какого счёта его платить.','Money on accounts':'Деньги на счетах',
 'Previous month':'Предыдущий месяц','Next month':'Следующий месяц','Spent so far':'Потрачено с начала месяца','biggest day':'самый дорогой день','day in a row without purchases':'дней подряд без покупок','days in a row without purchases':'дней подряд без покупок','day with no purchases':'дней без покупок','days with no purchases':'дней без покупок','your best run':'лучшая серия','Day by day':'По дням','Mo':'Пн','Tu':'Вт','We':'Ср','Th':'Чт','Fr':'Пт','Sa':'Сб','Su':'Вс','The brighter the day, the more you spent.':'Чем ярче день, тем больше потрачено.','Nothing on this day.':'В этот день ничего не было.','What you buy most often':'Что ты покупаешь чаще всего','Where it went':'Куда ушли деньги',
-'Write what one month of living costs you, and see how long your savings would last without income.':'Напиши, сколько стоит месяц жизни, и увидишь, на сколько хватит сбережений без дохода.','Choose where it is':'Выбери, где они','Available now':'Доступно сейчас','Move money':'Перевести деньги','Accounts':'Счета','Credits':'Кредиты','No credits.':'Кредитов нет.','Paid off. Open to close it.':'Погашен. Открой, чтобы закрыть.','no limit':'без лимита','Savings':'Сбережения','No savings yet.':'Сбережений пока нет.','all savings together, in dollars':'все сбережения вместе, в долларах','Safety cushion':'Подушка безопасности','Saving for':'Коплю на','Add a goal and see how close you are.':'Добавь цель и увидишь, сколько до неё осталось.','Reminders':'Напоминания','Write your own, and it shows in the app on the day you choose.':'Напиши своё, и оно появится в приложении в выбранный день.','Your data':'Твои данные','Save a copy to a file':'Сохранить копию в файл','Everything lives only on this phone':'Всё хранится только на этом телефоне','Restore from a copy':'Восстановить из копии','Main':'Основное','Money to live on in a month':'Деньги на жизнь в месяц','Paydays, saving share, rates':'Дни зарплаты, доля сбережений, курсы','Clear history, keep balances':'Очистить историю, остатки оставить','Delete everything and set up again':'Удалить всё и настроить заново','Language':'Язык','Style':'Оформление','Black glass':'Чёрное стекло','Colored glass':'Цветное стекло','Plain black':'Просто чёрное',
+'Write what one month of living costs you, and see how long your savings would last without income.':'Напиши, сколько стоит месяц жизни, и увидишь, на сколько хватит сбережений без дохода.','Choose where it is':'Выбери, где они','Available now':'Доступно сейчас','Move money':'Перевести деньги','Accounts':'Счета','Credits':'Кредиты','No credits.':'Кредитов нет.','Paid off. Open to close it.':'Погашен. Открой, чтобы закрыть.','no limit':'без лимита','Savings':'Сбережения','No savings yet.':'Сбережений пока нет.','all savings together, in dollars':'все сбережения вместе, в долларах','Safety cushion':'Подушка безопасности','Saving for':'Коплю на','Add a goal and see how close you are.':'Добавь цель и увидишь, сколько до неё осталось.','Reminders':'Напоминания','Write your own, and it shows in the app on the day you choose.':'Напиши своё, и оно появится в приложении в выбранный день.','Your data':'Твои данные','Save a copy to a file':'Сохранить копию в файл','Everything lives only on this phone':'Всё хранится только на этом телефоне','Restore from a copy':'Восстановить из копии','Main':'Основное','Money to live on in a month':'Деньги на жизнь в месяц','Paydays, saving share, rates':'Дни зарплаты, доля сбережений, курсы','Clear history, keep balances':'Очистить историю, остатки оставить','Delete everything and set up again':'Удалить всё и настроить заново','Language':'Язык','Style':'Оформление','Glass':'Стекло','Light follows the tilt of the phone':'Свет следует за наклоном телефона','The phone did not allow tilt. The light still follows your finger.':'Телефон не разрешил следить за наклоном. Свет всё равно следует за пальцем.','Plain black':'Просто чёрное',
 'Add wish':'Добавить желание','Pause before you buy':'Пауза перед покупкой','Put an expensive wish here. In a week the app asks if you still need it.':'Запиши сюда дорогое желание. Через неделю приложение спросит, нужно ли оно ещё.','not spent on things you let go':'не потрачено на то, от чего ты отказался','Nothing on pause.':'Ничего не отложено.','Time to decide':'Пора решать','Credit closed':'Кредит закрыт','Change amount':'Изменить сумму','Paid off. You can close this credit and it will leave your screens.':'Погашен. Можешь закрыть кредит, и он пропадёт с экранов.','Close credit':'Закрыть кредит','No payments yet.':'Платежей пока нет.',
 "Let's set up your money":'Настроим твои деньги','Leave anything empty for now. You can change all of it later.':'Можешь что-то не заполнять. Потом всё можно поменять.','What you have now':'Что есть сейчас','How much you owe now, ₴':'Сколько ты сейчас должен, ₴','Budget for a month, €':'Бюджет на месяц, €','Exchange rates':'Курсы валют','₴ for 1 €':'₴ за 1 €','$ for 1 €':'$ за 1 €',"Approximate. Put today's rates if you know them.":'Примерные. Впиши сегодняшние, если знаешь.','Enter both exchange rates.':'Впиши оба курса.','Nothing is filled in yet. Tap Start again if you want to begin empty.':'Пока ничего не заполнено. Нажми «Начать» ещё раз, если хочешь начать с пустого.','Your data could not be opened':'Не получилось открыть данные','Nothing was deleted. Close the app and open it again. If this stays, restore your last saved copy.':'Ничего не удалено. Закрой приложение и открой снова. Если не поможет, восстанови последнюю копию.',
 'Tap again to confirm':'Нажми ещё раз для подтверждения','Enter an amount above zero.':'Впиши сумму больше нуля.','Add an account first, under the three lines.':'Сначала добавь счёт, за тремя полосками.','Change expense':'Изменить расход','Change income':'Изменить доход','New expense':'Новый расход','New income':'Новый доход','What for':'На что','Pay from':'Откуда платить','Goes to':'Куда пришло','What you bought':'Что купил','Where from':'Откуда','Choose a date that is not in the future.':'Выбери дату не из будущего.','Save first?':'Сначала отложить?','What is left of this income after payments and the money you live on. If you skip, it still stays out of the amount you can live on.':'Остаток этого дохода после платежей и денег на жизнь. Если пропустишь, в деньги на жизнь он всё равно не войдёт.','Put aside':'Отложить','The file was not saved. Try again.':'Файл не сохранился. Попробуй ещё раз.',
@@ -215,8 +212,8 @@ const translate = (root) => {
 new MutationObserver((l) => l.forEach((x) => { if (x.type === 'childList') x.addedNodes.forEach(translate); else translate(x.target); })).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'placeholder'] });
 document.documentElement.lang = lang;
 let look = 'glass'; try { look = localStorage.getItem('my-money-look') || 'glass'; } catch (e) { /* glass */ }
-const LOOKS = { glass: 'Black glass', color: 'Colored glass', plain: 'Plain black' };
-function dress() { const c = document.documentElement.classList; c.toggle('glass', look !== 'plain'); c.toggle('color', look === 'color'); }
+const LOOKS = { glass: 'Glass', plain: 'Plain black' };
+function dress() { const c = document.documentElement.classList; c.toggle('glass', look !== 'plain'); }
 const setLook = (l) => { look = l; dress(); try { localStorage.setItem('my-money-look', l); } catch (e) { /* until the app is closed */ } if (C) render(); };
 dress();
 const setLang = (l) => {
@@ -545,7 +542,8 @@ const render = () => {
   const key = document.activeElement?.closest?.('#app [data-a]'), sel = key && `[data-a="${key.dataset.a}"]` + (key.dataset.v ? `[data-v="${CSS.escape(key.dataset.v)}"]` : '');
   const fresh = shown !== v;
   const at = fresh ? 0 : $('.log')?.scrollTop || 0;
-  app.className = name === 'today' ? 'home' : '';
+  app.className = (name === 'today' ? 'home' : '') + (fresh && shown !== null ? ' enter' : '');
+  if (fresh) { clearTimeout(render.t); render.t = setTimeout(() => app.classList.remove('enter'), 900); }
   app.innerHTML = V[name](v.slice(7));
   shown = v;
   if (at && $('.log')) $('.log').scrollTop = at;
@@ -868,7 +866,9 @@ const A = {
       cfg(patch); gone.forEach(([d, p]) => write(d, p));
     } }),
   language: () => ask({ title: 'Language', fields: [{ k: 'l', l: 'Language', t: 'chips', o: [['en', 'English'], ['ru', 'Русский']], v: lang }], save: (v) => { setTimeout(() => setLang(v.l)); } }),
-  style: () => ask({ title: 'Style', fields: [{ k: 'l', l: 'Style', t: 'chips', o: Object.entries(LOOKS), v: look }], save: (v) => { setLook(v.l); } }),
+  style: () => ask({ title: 'Style', fields: [{ k: 'l', l: 'Style', t: 'chips', o: Object.entries(LOOKS), v: look === 'plain' ? 'plain' : 'glass' }, { k: 'tilt', l: 'Light follows the tilt of the phone', t: 'chk', v: tiltOn }],
+    watch: (v, u) => u.show('tilt', v.l === 'glass'),
+    save: (v) => { setLook(v.l); const want = v.tilt && v.l === 'glass'; if (want && !light.tilt) askTilt().then((ok) => { keepTilt(ok); if (!ok) toast('The phone did not allow tilt. The light still follows your finger.'); }); else if (!want) keepTilt(false); } }),
   flip: () => setLang(lang === 'ru' ? 'en' : 'ru'),
   reset: () => twice({ title: 'Delete everything', gone: ['All accounts and savings with their balances', 'Credits, budgets, goals, wishes and reminders', 'Regular payments', 'The whole history'], stays: [],
     last: 'The app will be empty and will open on the first set-up screen.', yes: 'Yes, delete everything',
@@ -918,6 +918,29 @@ const A = {
     toast('Deleted. The money is back where it was.', true, () => write('m-' + m, { tx: { [id]: body } }));
   }
 };
+// The light on the glass edges follows the finger, scrolling and, if allowed, the tilt of the phone
+const light = { a: 0, to: 0, on: false };
+const shine = (deg) => {
+  if (look === 'plain' || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  light.to = deg; if (light.on) return; light.on = true;
+  const step = () => {
+    const d = ((light.to - light.a + 540) % 360) - 180;
+    if (Math.abs(d) < .6) { light.on = false; return; }
+    light.a += d * .16; document.documentElement.style.setProperty('--a', light.a.toFixed(1)); requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+};
+addEventListener('pointermove', (e) => light.tilt || shine((e.clientX / innerWidth - .5) * 150 + (e.clientY / innerHeight - .5) * 60), { passive: true });
+addEventListener('scroll', () => { if (!light.tilt) shine((scrollY * .22) % 360); }, { passive: true, capture: true });
+addEventListener('touchstart', () => {}, { passive: true });
+const onTilt = (e) => { if (e.gamma === null) return; light.tilt = true; shine(Math.max(-90, Math.min(90, e.gamma)) * 2.2 + Math.max(-60, Math.min(60, (e.beta || 0) - 45)) * 1.2); };
+const askTilt = async () => {
+  try { const D = window.DeviceOrientationEvent; if (!D) return false; if (D.requestPermission && await D.requestPermission() !== 'granted') return false; addEventListener('deviceorientation', onTilt); return true; } catch (e) { return false; }
+};
+let tiltOn = false; try { tiltOn = localStorage.getItem('my-money-tilt') === '1'; } catch (e) { /* off */ }
+const keepTilt = (v) => { tiltOn = v; try { localStorage.setItem('my-money-tilt', v ? '1' : '0'); } catch (e) { /* until the app is closed */ } if (!v) { removeEventListener('deviceorientation', onTilt); light.tilt = false; } };
+// The phone gives tilt only after a tap, so the first tap after each launch turns it on again
+if (tiltOn) addEventListener('click', () => { if (tiltOn && look !== 'plain') askTilt(); }, { once: true });
 // The first screen stays still under the finger; only the list inside it scrolls. A screen too small for it scrolls as usual.
 document.addEventListener('touchmove', (e) => {
   const app = $('#app'); if (!app.classList.contains('home') || sheet.open || e.touches.length > 1) return;
