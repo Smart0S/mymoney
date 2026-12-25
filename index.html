@@ -169,6 +169,8 @@ const streak = () => {
 const next = (d) => { const x = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8) + 1); return x.getFullYear() + '-' + p2(x.getMonth() + 1) + '-' + p2(x.getDate()); };
 const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+// Last month can suggest this month's budgets, if it was tracked from its first week and not answered yet
+const canSuggest = () => { const m = mk(today()), prev = addM(m, -1); return C.sb !== m && (C.v0 || today()) <= prev + '-07' && budgets().some((b) => spent(prev, b.id) > 0); };
 const tip = () => {
   const t = today(), m = mk(t), part = +t.slice(8) / dim(m), lim = limited().map((b) => ({ ...b, u: spent(m, b.id) }));
   const over = lim.filter((b) => b.u > b.l).sort((a, b) => b.u - b.l - a.u + a.l)[0];
@@ -197,6 +199,7 @@ V.today = () => {
   <nav>${rem.map((x) => `<div class="row"><span>${esc(x.n)}</span><button class="tick" role="checkbox" aria-checked="false" aria-label="${esc(x.n)} done" data-a="did" data-v="${x.id}"><i></i></button></div>`).join('')}
   ${ripe.map((w) => `<button class="row" data-a="decide" data-v="${w.id}"><span>Still need ${esc(w.n)}?</span><span class="link">Decide</span></button>`).join('')}
   ${old ? '<button class="row" data-a="backup"><span>Time to save a copy of your data</span><span class="link">Save</span></button>' : ''}${sum ? `<button class="row" data-a="month" data-v="${prev}"><span>${mName(prev)} summary is ready</span><span class="link">Open</span></button>` : ''}
+  ${canSuggest() ? `<button class="row" data-a="suggest"><span>Set ${mName(m)} budgets from ${mName(prev)}</span><span class="link">Look</span></button>` : ''}
   <a class="row" href="#payments"><span style="color:#fff">${soon.length ? soon.length + (soon.length === 1 ? ' payment ' : ' payments ') + (late.length ? 'to make now' : 'on ' + dName(soon[0].due)) : items(C.r).length ? 'All payments are done' : 'Add your regular payments'}</span><span>Payments</span></a>
   <button class="row" data-a="month" data-v="${m}"><span>${money(Math.round(spent(m)))} spent this month${run >= 2 ? `<span class="mute" style="display:block;font-size:14px">${run} days in a row without purchases</span>` : ''}</span><span class="link">History</span></button>
   <a class="row" href="#wishes"><span style="color:#fff">${wishes().length ? plural(wishes().length, 'wish').replace('wishs', 'wishes') + ' on pause' : 'Want something expensive?'}</span><span>Wishes</span></a></nav>
@@ -317,8 +320,8 @@ const field = (f) => {
   return `<label data-f="${f.k}"><span>${esc(f.l)}</span>${c}</label>`;
 };
 // save(values) returns an error text, or nothing when it is done
-const ask = ({ title, note, fields = [], save, ok = 'Save', del, delText = 'Delete', watch }) => {
-  sheet.innerHTML = `<form novalidate><div class="head" style="margin:0"><h2 id="sheet-title">${esc(title)}</h2><button type="button" class="link" data-x>Cancel</button></div>${note ? `<p class="mute">${esc(note)}</p>` : ''}${fields.map(field).join('')}<p class="hot" role="alert" hidden></p>${save ? `<button class="btn">${esc(ok)}</button>` : ''}${del ? `<button type="button" class="btn line hot" data-del>${esc(delText)}</button>` : ''}</form>`;
+const ask = ({ title, note, fields = [], save, ok = 'Save', del, delText = 'Delete', delOnce, watch }) => {
+  sheet.innerHTML = `<form novalidate><div class="head" style="margin:0"><h2 id="sheet-title">${esc(title)}</h2><button type="button" class="link" data-x>Cancel</button></div>${note ? `<p class="mute">${esc(note)}</p>` : ''}${fields.map(field).join('')}<p class="hot" role="alert" hidden></p>${save ? `<button class="btn">${esc(ok)}</button>` : ''}${del ? `<button type="button" class="btn line ${delOnce ? '' : 'hot'}" data-del>${esc(delText)}</button>` : ''}</form>`;
   const form = $('form', sheet), err = $('[role=alert]', form);
   fields.forEach((f) => { if (f.list) form.elements[f.k].setAttribute('list', 'f-' + f.k + '-l'); });
   const read = () => Object.fromEntries(fields.map((f) => { const e = form.elements[f.k]; return [f.k, f.t === 'chk' ? e.checked : f.t === 'num' ? num(e.value) : e.value.trim()]; }));
@@ -327,7 +330,7 @@ const ask = ({ title, note, fields = [], save, ok = 'Save', del, delText = 'Dele
   form.oninput = () => { err.hidden = true; run(); };
   form.onsubmit = (e) => { e.preventDefault(); if (!save) return; const bad = save(read()); if (bad) { err.textContent = bad; err.hidden = false; } else sheet.close(); };
   $('[data-x]', form).onclick = () => sheet.close();
-  if (del) $('[data-del]', form).onclick = (e) => { if (e.target.dataset.sure) { del(); sheet.close(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to confirm'; } };
+  if (del) $('[data-del]', form).onclick = (e) => { if (delOnce || e.target.dataset.sure) { del(); sheet.close(); } else { e.target.dataset.sure = 1; e.target.textContent = 'Tap again to confirm'; } };
   run(); sheet.showModal();
   $('input.amt', form)?.focus();
 };
@@ -487,6 +490,15 @@ const A = {
   },
   cushion: () => ask({ title: 'Safety cushion', note: 'Rent, food, transport, everything you cannot skip. All your savings count towards it.', fields: [{ k: 'need', l: 'One month costs you, €', t: 'num', big: 1, v: C.cu?.need || '' }, { k: 'months', l: 'How many months to have ready', t: 'num', v: C.cu?.months || 3 }],
     save: (v) => { if (!(v.need > 0)) return NEED; if (!(v.months > 0)) return 'Enter at least one month.'; cfg({ cu: { need: v.need, months: v.months } }); }, del: C.cu?.need && (() => cfg({ cu: { need: 0 } })) }),
+  suggest: () => {
+    const m = mk(today()), prev = addM(m, -1), l = budgets(), up = (n) => Math.ceil(n / 5 - 1e-9) * 5;
+    ask({ title: 'Budgets for ' + mName(m), note: 'Filled in with what you really spent in ' + mName(prev) + ', rounded up. Lower the ones you want to cut. Empty means no limit.', ok: 'Set budgets',
+      fields: l.map((b) => { const u = spent(prev, b.id); return { k: 'b_' + b.id, l: b.n + ', € · spent ' + money(u) + (b.l > 0 ? ', limit was ' + money(b.l) : ''), t: 'num', ph: 'no limit', v: u > 0 ? up(u) : b.l || '' }; }),
+      save: (v) => {
+        if (l.some((b) => v['b_' + b.id] < 0 || (v['b_' + b.id] === null && document.getElementById('f-b_' + b.id).value.trim()))) return 'Enter each limit as a number, or leave it empty.';
+        cfg({ sb: m, b: Object.fromEntries(l.map((b) => [b.id, { l: v['b_' + b.id] || 0 }])) });
+      }, del: () => cfg({ sb: m }), delText: 'Keep budgets as they are', delOnce: true });
+  },
   goal: (id) => {
     const g = id && C.g[id], w = accs(savings()); if (!w.length) { toast('Add savings first, then a goal.'); return; }
     ask({ title: g ? 'Change goal' : 'New goal', fields: [{ k: 'n', l: 'What for', t: 'text', ph: 'Vacation', v: g?.n }, { k: 't', l: 'How much you need', t: 'num', v: g?.t }, { k: 'c', l: 'Currency', t: 'sel', o: CUR, v: g?.c || 'EUR' }, { k: 'w', l: 'Kept in', t: 'sel', o: w, v: g?.w || w[0][0] }],
