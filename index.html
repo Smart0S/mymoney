@@ -145,7 +145,7 @@ const merge = (a, b) => { const o = { ...a }; for (const k in b) o[k] = b[k] && 
 
 /* ---------- languages: the app is written in English; Russian is laid over it as the page changes ---------- */
 const RU = {
-'Settings':'Настройки','Back':'Назад','Close':'Закрыть','Save':'Сохранить','Today':'Сегодня','Yesterday':'Вчера','Expense':'Расход','Deleted account':'Удалённый счёт','Set':'Задать','Look':'Открыть','Open':'Открыть','Move':'Перевести','Payments':'Платежи','History':'История','Wishes':'Желания','Decide':'Решить','Check':'Проверить','Other':'Другое','Moved':'Перевод','Change':'Изменить','Set up':'Настроить','Choose':'Выбрать','Delete':'Удалить','Add':'Добавить','Start':'Начать','Continue':'Дальше','No':'Нет','Name':'Название','Amount':'Сумма','Currency':'Валюта','Date':'Дата','Choose a date':'Выбери дату','From':'Откуда','To':'Куда','Income':'Доход','Reached':'Накоплено',
+'Settings':'Настройки','Main currency':'Основная валюта','You type expenses in it. The account you pay from is charged in its own currency.':'В ней ты вписываешь расходы. Со счёта спишется в его валюте.','Check old expenses':'Проверить старые расходы','Paid from accounts in another currency':'Со счетов в другой валюте','Nothing was changed.':'Ничего не изменилось.','Taken from the account':'Спишется со счёта','Back':'Назад','Close':'Закрыть','Save':'Сохранить','Today':'Сегодня','Yesterday':'Вчера','Expense':'Расход','Deleted account':'Удалённый счёт','Set':'Задать','Look':'Открыть','Open':'Открыть','Move':'Перевести','Payments':'Платежи','History':'История','Wishes':'Желания','Decide':'Решить','Check':'Проверить','Other':'Другое','Moved':'Перевод','Change':'Изменить','Set up':'Настроить','Choose':'Выбрать','Delete':'Удалить','Add':'Добавить','Start':'Начать','Continue':'Дальше','No':'Нет','Name':'Название','Amount':'Сумма','Currency':'Валюта','Date':'Дата','Choose a date':'Выбери дату','From':'Откуда','To':'Куда','Income':'Доход','Reached':'Накоплено',
 'Euro €':'Евро €','Hryvnia ₴':'Гривна ₴','US dollar $':'Доллар $',
 'Euro card':'Евровая карта','Hryvnia card':'Гривневая карта','Cash':'Наличные','Card':'Карта','Bank account':'Банковский счёт','Saved dollars':'Отложенные доллары','Saved euros':'Отложенные евро','Saved hryvnias':'Отложенные гривны','Food':'Еда','Home':'Дом','Transport':'Транспорт','Fun':'Развлечения','Subscriptions':'Подписки','Credit card':'Кредитка','Regular payments':'Регулярные платежи','Regular payment':'Регулярный платёж','Salary':'Зарплата','Job center':'Джоб-центр','Other income':'Другой доход','Groceries':'Продукты','Vacation':'Отпуск','Headphones':'Наушники','Rent':'Аренда','Electricity':'Электричество','Internet':'Интернет',
 'That was not saved: the phone did not allow it. Private mode or full storage can cause this.':'Не сохранилось: телефон не разрешил. Так бывает в приватном режиме или когда закончилась память.',
@@ -172,7 +172,7 @@ const RU_LIKE = [
 ['{x} is {m} over budget. Better to slow down until {M} 1.','$1: бюджет превышен на $2. Лучше притормозить до 1 $3g.'],['{x} is going fast: {n}% used with {n} days to go.','$1: уходит быстро. Потрачено $2%, а впереди ещё $3 $3[день|дня|дней].'],
 ['Still to pay in {M}: {m}. {n} of {n} done','Осталось заплатить в $1p: $2. Готово $3 из $4'],['Everything is paid for {M}','За $1 всё оплачено'],['Left over from {M}','Осталось с $1g'],['Next month. You can tick these from {M} 1.','Следующий месяц. Отметить можно с 1 $1g.'],['{x} paid','$1: оплачено'],['Spent in {M}','Потрачено в $1p'],['Income {m}, paid to credits {m}. Budgets add up to {m}','Доход $1, на кредиты $2. Бюджеты в сумме $3'],['Income {m}, paid to credits {m}','Доход $1, на кредиты $2'],['Income {m}. Budgets add up to {m}','Доход $1. Бюджеты в сумме $2'],['Income {m}','Доход $1'],['biggest day, {M} {n}','самый дорогой день, $2 $1g'],['Save {M} to a file','Сохранить $1 в файл'],['{n} times?','$1 $1[раз|раза|раз]'],
 ['you can live on savings, at {m} a month','можно прожить на сбережения при $1 в месяц'],['{n} months?','$1 $1[месяц|месяца|месяцев]'],['Goal of {n} months reached','Цель на $1 $1[месяц|месяца|месяцев] достигнута'],['{m} to go until {n} months?','$1 осталось до $2 $2[месяца|месяцев|месяцев]'],['{m} to go','осталось $1'],['{m} after paying off credit','$1 после погашения кредита'],['{m} paid of {m}','$1 выплачено из $2'],['Budgets for {M}','Бюджеты на $1'],['{m} over','перерасход $1'],['{m} left','осталось $1'],['{m} spent','потрачено $1'],['of {m}','из $1'],['Last copy: {d}','Последняя копия: $1'],['day {n}','$1 число'],['{n} days? to think','$1 $1[день|дня|дней] на раздумья'],['{x}, left to repay','$1, осталось вернуть'],['{m} left to repay','осталось вернуть $1'],
-['“{x}” is not an amount.','«$1» не похоже на сумму.'],['save {m}, live on {m}','отложить $1, на жизнь $2'],['save {m}','отложить $1'],['spent {m}, limit was {m}','потрачено $1, лимит был $2'],['Amount, {s}','Сумма, $1'],['You received, {s}','Получено, $1'],['Balance now, {s}','Остаток сейчас, $1'],['How much you owe now, {s}','Сколько ты сейчас должен, $1'],['{n}% of this income, before you spend it. If you skip, it still stays out of the amount you can live on.','$1% этого дохода, пока не потратил. Если пропустишь, в деньги на жизнь они всё равно не войдут.'],['{n}% of what you earned this month. You can change the share in Settings.','$1% от дохода за этот месяц. Долю можно поменять в настройках.'],
+['“{x}” is not an amount.','«$1» не похоже на сумму.'],['save {m}, live on {m}','отложить $1, на жизнь $2'],['save {m}','отложить $1'],['spent {m}, limit was {m}','потрачено $1, лимит был $2'],['Amount, {s}','Сумма, $1'],['Taken from {x}, {s}, rate {n}','Спишется: $1, $2, курс $3'],['Choose the ones where you typed {s}. The account will be charged by the rate. Leave the others as they are.','Отметь те, где ты вписывал сумму в $1. Со счёта спишется по курсу. Остальные не трогай.'],['Corrected: {n}.','Исправлено: $1.'],['You received, {s}','Получено, $1'],['Balance now, {s}','Остаток сейчас, $1'],['How much you owe now, {s}','Сколько ты сейчас должен, $1'],['{n}% of this income, before you spend it. If you skip, it still stays out of the amount you can live on.','$1% этого дохода, пока не потратил. Если пропустишь, в деньги на жизнь они всё равно не войдут.'],['{n}% of what you earned this month. You can change the share in Settings.','$1% от дохода за этот месяц. Долю можно поменять в настройках.'],
 ['Payment to {x}','Платёж: $1'],['This takes {m}, but {x} has {m}.','Нужно $1, а на счёте «$2» $3.'],['Do you still need {x}\\?','Ещё нужно: $1?'],['{m}. You still have {n} days? to think. Cancel to decide later.','$1. На раздумья ещё $2 $2[день|дня|дней]. Закрой окно, чтобы решить позже.'],['{m}. A week has passed. Cancel to decide later.','$1. Неделя прошла. Закрой окно, чтобы решить позже.'],['Saved on {d}. It replaces everything in the app now.','Сохранена $1. Она заменит всё, что сейчас в приложении.'],['{m} returned to {x}.','$1 вернулись на счёт «$2».'],['{x} has only {m}','На счёте «$1» только $2'],['{x} has only {m}.','На счёте «$1» только $2.'],['Marked as paid. Nothing was taken, {x} still has {m}.','Отмечено. Ничего не снято, на счёте «$1» по-прежнему $2.'],['Marked as paid. Nothing was taken. {x} has {m}.','Отмечено. Ничего не снято. На счёте «$1» $2.'],['{m} taken from {x}. It has {m} now.','$1 снято со счёта «$2». Теперь там $3.'],['{d} is already paid, take nothing','$1 уже оплачено, не снимать'],['{x} has now, {s} \\(correct it if wrong\\)','$1, сейчас на счёте, $2 (исправь, если неверно)'],['Return {m} to {x}\\?','Вернуть $1 на счёт «$2»?'],['{x} is no longer in your payments, but its money was taken this month.','«$1» уже нет в платежах, но деньги за него в этом месяце сняты.'],
 ['Filled in with what you really spent in {M}, rounded up. Lower the ones you want to cut. Empty means no limit.','Здесь то, что ты реально потратил в $1p, с округлением вверх. Уменьши там, где хочешь сэкономить. Пусто значит без лимита.'],['Left for {M}, €','Осталось на $1, €'],['{n} records?: expenses, income, moves and credit payments','$1 $1[запись|записи|записей]: расходы, доходы, переводы и платежи по кредитам'],['{m} from {x} on {d}. Deleting it puts the money back.','$1, счёт «$2», $3. Если удалить, деньги вернутся.'],['{x}, (cash|card|PayPal|bank account|other)','$1, $2'],['{m} from {x}','$1, счёт «$2»'],['from {x}','со счёта «$1»'],['{x} to {x}','$1 → $2'],['{x}, {s}','$1, $2'],['{x}, {x}','$1, $2'],['{x} {m}','$1 $2']
 ].map(([a, b]) => { const types = []; const re = a.replace(/[.]/g, '\\.').replace(/\{(\w)\}|\((?!\?)(?=cash)/g, (_, k) => { types.push(k || 'x'); return k ? { m: '([−+]?[€₴$][\\d,.]*\\d)', n: '([\\d.,]*\\d)', M: '(' + MONTHS.join('|') + ')', d: '((?:' + MONTHS.join('|') + ') \\d{1,2})', s: '([€₴$])', x: '(.+?)' }[k] : '('; }); return [new RegExp('^' + re + '$'), b, types]; });
@@ -260,6 +260,9 @@ const total = (list, before) => list.reduce((s, w) => s + eur(bal(w, before), w.
 const paidTo = (k) => r2(TX.reduce((s, t) => t.cr === k.id ? s + t.ca : s, 0));
 const lent = (k) => r2(TX.reduce((s, t) => t.k === 'out' && t.w === k.id ? s + t.a : s, 0)); // spent straight from the credit card
 const owed = (k) => r2(k.t + lent(k) - paidTo(k));
+// Expenses are typed in the main currency; the account is charged in its own one.
+// On an entry: ia, ic = what was typed and its currency, a = what left the account, e = euros for the budgets
+const mainCur = () => C.mc || 'EUR';
 const srcCur = (id) => (C.w?.[id] || C.k?.[id])?.c || 'EUR';
 const full = (w) => w.n + (w.sv && w.pl ? ', ' + w.pl.toLowerCase().replace('paypal', 'PayPal') : ''); // savings also say where they are kept
 const srcName = (id) => { const w = C.w?.[id] || C.k?.[id]; return w ? full(w) : 'Deleted account'; };
@@ -364,7 +367,7 @@ const V = {};
 const txName = (x) => x.k === 'move' ? srcName(x.w) + ' to ' + srcName(x.to) : x.n || (x.b && C.b?.[x.b]?.n) || 'Expense';
 const timeOf = (x) => { const d = new Date(x.at); return x.at && d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) === x.d ? p2(d.getHours()) + ':' + p2(d.getMinutes()) : ''; };
 const withTime = (a, x) => a + (timeOf(x) ? ', ' + timeOf(x) : '');
-const sumText = (x) => money(x.a, srcCur(x.w)) + (x.k === 'move' && srcCur(x.w) !== srcCur(x.to) ? ' → ' + money(x.ta, srcCur(x.to)) : '');
+const sumText = (x) => (x.ic && x.ic !== srcCur(x.w) ? money(x.ia, x.ic) + ' · ' : '') + money(x.a, srcCur(x.w)) + (x.k === 'move' && srcCur(x.w) !== srcCur(x.to) ? ' → ' + money(x.ta, srcCur(x.to)) : '');
 const todo = () => {
   const t = today(), m = mk(t), prev = addM(m, -1), open = [...bills(m), ...bills(addM(m, 1))].filter((b) => !b.tx), late = open.filter((b) => b.due <= t);
   return { t, m, prev, open, late, soon: late.length ? late : open.filter((b) => b.due === open[0].due),
@@ -497,7 +500,7 @@ V.habits = () => {
 };
 V.options = () => `<header class="top">${back()}</header>
   <h1 style="font-size:32px;line-height:38px;font-weight:500;letter-spacing:-.5px">Settings</h1>
-  <section class="panel"><div class="head"><h2>Main</h2></div><button class="row" data-a="style"><span>Style</span><span class="link">${LOOKS[look] || LOOKS.glass}</span></button><button class="row" data-a="language"><span>Language</span><span class="link">${lang === 'ru' ? 'Русский' : 'English'}</span></button><button class="row" data-a="living"><span>Money to live on in a month</span><span class="link">${C.lv > 0 ? money(C.lv) : 'Set'}</span></button><button class="row" data-a="basics"><span>Paydays, saving share, rates</span><span class="link">Change</span></button></section>
+  <section class="panel"><div class="head"><h2>Main</h2></div><button class="row" data-a="style"><span>Style</span><span class="link">${LOOKS[look] || LOOKS.glass}</span></button><button class="row" data-a="language"><span>Language</span><span class="link">${lang === 'ru' ? 'Русский' : 'English'}</span></button><button class="row" data-a="main"><span>Main currency</span><span class="link">${SIGN[mainCur()]}</span></button>${unsure().length ? `<button class="row" data-a="fix"><span>Check old expenses<span class="mute" style="display:block;font-size:14px">Paid from accounts in another currency</span></span><span class="link">${unsure().length}</span></button>` : ''}<button class="row" data-a="living"><span>Money to live on in a month</span><span class="link">${C.lv > 0 ? money(C.lv) : 'Set'}</span></button><button class="row" data-a="basics"><span>Paydays, saving share, rates</span><span class="link">Change</span></button></section>
   <section class="panel"><div class="head"><h2>Reminders</h2><button class="ico" data-a="reminder" aria-label="Add">${icon('plus')}</button></div>${items(C.rm).map((x) => `<button class="row" data-a="reminder" data-v="${x.id}"><span>${esc(x.n)}</span><span class="mute">day ${x.d}</span></button>`).join('') || '<p class="mute">Write your own, and it shows in the app on the day you choose.</p>'}</section>
   <section class="panel"><div class="head"><h2>Your data</h2></div><button class="row" data-a="backup"><span>Save a copy to a file<span class="mute" style="display:block;font-size:14px">${C.bk ? 'Last copy: ' + dName(C.bk) : 'Everything lives only on this phone'}</span></span><span class="link">Save</span></button><button class="row" data-a="restore"><span>Restore from a copy</span><span class="link">Choose</span></button></section>
   
@@ -600,22 +603,31 @@ const lastFrom = () => TX.find((t) => t.k === 'out' && !t.r && wallets().some((w
 const entry = (kind, old, pre) => {
   const out = kind === 'out', from = out ? [...payFrom(), ...items(C.k).map((k) => [k.id, k.n + ' · credit'])] : accs(W());
   if (!from.length) { toast('Add an account first, under the three lines.'); return; }
-  const cats = [...budgets().map((b) => [b.id, b.n]), ['', 'Other']];
+  const cats = [...budgets().map((b) => [b.id, b.n]), ['', 'Other']], cur = old?.ic || mainCur(), typed = old ? old.ia ?? conv(old.a, srcCur(old.w), cur) : pre?.a > 0 ? conv(pre.a, 'EUR', cur) : pre?.a;
   ask({
     title: old ? (out ? 'Change expense' : 'Change income') : out ? 'New expense' : 'New income', ok: old ? 'Save' : out ? 'Add expense' : 'Add income',
-    fields: [{ k: 'a', l: 'Amount', t: 'num', big: 1, v: old?.a ?? pre?.a },
+    fields: [{ k: 'a', l: 'Amount', t: 'num', big: 1, v: out ? typed : old?.a ?? pre?.a },
       ...(out ? [{ k: 'b', l: 'What for', t: 'chips', o: cats, v: old ? old.b || '' : cats[0][0] }] : []),
       { k: 'w', l: out ? 'Pay from' : 'Goes to', t: 'sel', o: from, v: old?.w || (out ? lastFrom() : from[0][0]) },
+      ...(out ? [{ k: 'sa', l: 'Taken from the account', t: 'num', v: old?.a }] : []),
       out ? { k: 'n', l: 'What you bought', t: 'text', ph: 'Groceries', v: old?.n ?? pre?.n, list: recent('out') } : { k: 'n', l: 'Where from', t: 'chips', o: [['Salary', 'Salary'], ['Job center', 'Job center'], ['Other income', 'Other']], v: old?.n || 'Salary' },
       { k: 'd', l: 'Date', t: 'date', v: old?.d || today(), time: old ? timeOf(old) : clock() }],
     watch: (v, u) => {
+      if (out) { // the account's side follows the rate and can be corrected to what the bank really took
+        const c = srcCur(v.w), f = u.form.elements;
+        if (u.by === 'a' || u.by === 'w' || !f.sa.value) f.sa.value = v.a > 0 ? conv(v.a, cur, c) : '';
+        u.show('sa', c !== cur); u.label('a', 'Amount, ' + SIGN[cur]); u.label('sa', 'Taken from ' + srcName(v.w) + ', ' + SIGN[c] + ', rate ' + +(rate(c) / rate(cur)).toPrecision(4));
+        return;
+      }
       const c = srcCur(v.w), put = !out && !old && v.a > 0 && !C.w[v.w]?.sv ? Math.min(v.a, r2(conv(spare(eur(v.a, c)) - (living() === null ? spare() : 0), 'EUR', c))) : 0;
       u.label('a', 'Amount, ' + SIGN[c] + (put ? ' · save ' + money(put, c) + (living() === null ? ', live on ' + money(v.a - put, c) : '') : ''));
     },
     save: (v) => {
       if (!(v.a > 0)) return NEED;
       if (!okDate(v.d)) return 'Choose a date that is not in the future.';
-      putTx(old?.id || newId(), { k: kind, a: v.a, e: r2(eur(v.a, srcCur(v.w))), w: v.w, n: v.n, d: v.d, ...(out ? { b: v.b } : {}) }, old);
+      const c = srcCur(v.w), a = !out || c === cur ? v.a : v.sa > 0 ? v.sa : conv(v.a, cur, c);
+      if (!(a > 0)) return NEED;
+      putTx(old?.id || newId(), { k: kind, a, e: r2(eur(v.a, out ? cur : c)), w: v.w, n: v.n, d: v.d, ...(out ? { b: v.b, ia: v.a, ic: cur } : {}) }, old);
       pre?.done?.();
       if (!old && !out) setTimeout(() => saveFirst(v.w, v.a), 50);
     },
@@ -629,6 +641,8 @@ const saveFirst = (from, sum) => {
   const best = to.find((w) => w.id === C.st) || to.find((w) => w.c === srcCur(from)) || to[0];
   A.move(null, { a: put, w: from, to: best.id, title: 'Save first?', note: (live ? 'What is left of this income after payments and the money you live on.' : p + '% of this income, before you spend it.') + ' If you skip, it still stays out of the amount you can live on.', ok: 'Put aside' });
 };
+// Expenses saved before the main currency existed: the number went to the account as it was typed
+const unsure = () => TX.filter((t) => t.k === 'out' && !t.r && !t.pre && !t.ic && !t.ok && srcCur(t.w) !== mainCur());
 // Change an account's currency. Amounts typed on it keep their numbers; amounts that came from another currency are converted again.
 const recur = (id, c) => {
   const L = TX.filter((t) => !t.pre && (t.w === id || t.to === id)), months = {};
@@ -636,8 +650,8 @@ const recur = (id, c) => {
   for (const t of L) {
     const x = {};
     if (t.w === id) {
-      x.a = t.k === 'pay' && C.k?.[t.cr] ? conv(t.ca, C.k[t.cr].c, c) : t.r && t.bc ? conv(t.ba, t.bc, c) : t.a;
-      x.e = r2(eur(x.a, c));
+      x.a = t.k === 'pay' && C.k?.[t.cr] ? conv(t.ca, C.k[t.cr].c, c) : t.r && t.bc ? conv(t.ba, t.bc, c) : t.ic ? conv(t.ia, t.ic, c) : t.a;
+      x.e = t.ic && !t.r ? t.e : r2(eur(x.a, c));
       if (t.k === 'move') x.ta = conv(x.a, c, srcCur(t.to));
     } else x.ta = conv(t.a, srcCur(t.w), c);
     (months[t.m] ||= {})[t.id] = x;
@@ -696,7 +710,7 @@ const A = {
       ...budgets().map((b) => '- ' + one(b.n) + ': spent ' + money(spent(m, b.id)) + (b.l > 0 ? ' of ' + money(b.l) : ', no limit')), '', 'Regular payments',
       ...bills(m).map((b) => '- ' + one(b.n) + ': ' + money(b.a, b.c) + ', day ' + b.d + (b.sub ? ', subscription' : '') + (b.tx ? (b.tx.pre ? ', paid earlier' : ', paid') : ', not paid')), '', 'Balances today',
       ...W().map((w) => '- ' + one(full(w)) + ': ' + money(bal(w), w.c) + (w.sv ? ' (savings)' : '')), ...items(C.k).map((k) => '- ' + one(k.n) + ', still owed: ' + money(owed(k), k.c)), '', 'Every entry',
-      ...L.map((x) => '- ' + [x.d, kind[x.k], money(x.a, srcCur(x.w)), one(x.k === 'move' ? srcName(x.w) + ' to ' + srcName(x.to) : x.n), one(x.k === 'out' ? C.b?.[x.b]?.n || (x.r ? 'Regular payment' : 'Other') : ''), x.k === 'move' ? '' : one(srcName(x.w))].filter(Boolean).join(' | '))];
+      ...L.map((x) => '- ' + [x.d, kind[x.k], x.k === 'out' ? sumText(x) : money(x.a, srcCur(x.w)), one(x.k === 'move' ? srcName(x.w) + ' to ' + srcName(x.to) : x.n), one(x.k === 'out' ? C.b?.[x.b]?.n || (x.r ? 'Regular payment' : 'Other') : ''), x.k === 'move' ? '' : one(srcName(x.w))].filter(Boolean).join(' | '))];
     return give(new File([lines.join('\n') + '\n'], 'my-money-' + m + '.txt', { type: 'text/plain' }));
   },
   backup: async () => {
@@ -865,6 +879,18 @@ const A = {
       const patch = { cut: Date.now(), v0: today(), w: map(C.w, (w) => ({ s: bal(w) })), k: map(C.k, (k) => ({ t: owed(k) })) }, gone = months.map((d) => [d, { tx: Object.fromEntries(Object.keys(docs[d].tx || {}).map((id) => [id, null])), hb: Object.fromEntries(Object.keys(docs[d].hb || {}).map((id) => [id, null])) }]);
       cfg(patch); gone.forEach(([d, p]) => write(d, p));
     } }),
+  main: () => ask({ title: 'Main currency', note: 'You type expenses in it. The account you pay from is charged in its own currency.', fields: [{ k: 'c', l: 'Currency', t: 'chips', o: CUR, v: mainCur() }], save: (v) => { cfg({ mc: v.c }); } }),
+  fix: () => {
+    const c = mainCur(), L = unsure(), before = docs;
+    ask({ title: 'Check old expenses', note: 'Choose the ones where you typed ' + SIGN[c] + '. The account will be charged by the rate. Leave the others as they are.',
+      fields: L.map((t, i) => ({ k: 'x' + i, t: 'chk', l: txName(t) + ', ' + dName(t.d) + ' · ' + money(t.a, srcCur(t.w)) + ' → ' + money(conv(t.a, c, srcCur(t.w)), srcCur(t.w)) })),
+      save: (v) => {
+        const by = {}; let n = 0;
+        L.forEach((t, i) => { (by['m-' + t.m] ||= {})[t.id] = v['x' + i] ? (n++, { ia: t.a, ic: c, a: conv(t.a, c, srcCur(t.w)), e: r2(eur(t.a, c)) }) : { ok: 1 }; });
+        let all = docs; for (const m in by) all = { ...all, [m]: prune(merge(all[m], { tx: by[m] })) };
+        if (store(all)) { render(); toast(n ? 'Corrected: ' + n + '.' : 'Nothing was changed.', true, () => { store(before); render(); }); }
+      } });
+  },
   language: () => ask({ title: 'Language', fields: [{ k: 'l', l: 'Language', t: 'chips', o: [['en', 'English'], ['ru', 'Русский']], v: lang }], save: (v) => { setTimeout(() => setLang(v.l)); } }),
   style: () => ask({ title: 'Style', fields: [{ k: 'l', l: 'Style', t: 'chips', o: Object.entries(LOOKS), v: look === 'plain' ? 'plain' : 'glass' }], save: (v) => { setLook(v.l); } }),
   flip: () => setLang(lang === 'ru' ? 'en' : 'ru'),
