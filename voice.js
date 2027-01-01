@@ -106,13 +106,13 @@ const Voice = (() => {
   };
 
   // Different words for the same regular payment
-  const SAME = [/^(квартир.*|аренд.*|жиль.*|съем.*|rent|miete|wohnung|flat|apartment|дом|home)$/, /^(электр.*|свет|st(r?o|or)m|штром.*|electric.*|энерги.*|power)$/, /^(связь|связи|мобильн.*|телефон.*|сим.*|phone|mobile|handy|sim|тариф.*)$/, /^(интернет.*|internet|wifi|вайфай.*|wlan)$/, /^(проездн.*|deutschland.*|дойчланд.*|дойчленд.*|ticket|dt|дт|тикет.*|билет.*|транспорт.*|проезд.*|transport)$/, /^(обслужив.*|комисси.*|счет[а]?|банк.*|bank|account|fee|konto)$/, /^(кредит.*|credit)$/, /^(apple|эпл.*|music|мьюзик)$/];
-  const long = (y) => y.length > 2 || /^(dt|дт|[oо]2)$/.test(y), parts = (n) => low(n).split(/[^a-zа-яіїєґ0-9]+/).filter(long);
+  const SAME = [/^(квартир.*|аренд.*|жиль.*|съем.*|rent|miete|wohnung|flat|apartment|дом|home)$/, /^(электр.*|свет|st(r?o|or)m|штром.*|electric.*|энерги.*|power)$/, /^(связь|связи|мобильн.*|телефон.*|сим.*|phone|mobile|handy|sim|тариф.*)$/, /^(интернет.*|internet|wifi|вайфай.*|wlan)$/, /^(проездн.*|deutschland.*|дойчланд.*|дойчленд.*|ticket|dt|дт|тикет.*|билет.*|транспорт.*|проезд.*|transport)$/, /^(обслужив.*|комисси.*|счет[а]?|банк.*|bank|account|fee|konto)$/, /^(кредит.*|credit)$/, /^(apple|эпл.*|music|мьюзик)$/, /^(ед[аыуе]|едой|food|продукт.*)$/, /^(развлеч.*|fun|отдых)$/, /^(подписк.*|subscriptions)$/];
+  const long = (y) => y.length > 2 || /^(dt|дт|[oо]2)$/.test(y), nameBits = (n) => low(n).split(/[^a-zа-яіїєґ0-9]+/).filter(long);
   // How well words, and the amount if it was said, fit a regular payment
   const fits = (b, ws, a) => {
-    const own = b.names.some((n) => parts(n).some((y) => ws.some((w) => same(w, y)))), alike = own || b.names.some((n) => parts(n).some((y) => ws.some((w) => SAME.some((g) => g.test(w) && g.test(y)))));
+    const own = b.names.some((n) => nameBits(n).some((y) => ws.some((w) => same(w, y)))), alike = own || b.names.some((n) => nameBits(n).some((y) => ws.some((w) => SAME.some((g) => g.test(w) && g.test(y)))));
     if (!alike) return 0;
-    const whole = own && b.names.some((n) => parts(n.replace(/\(.*\)/, '')).every((y) => ws.some((w) => same(w, y)))), off = a > 0 && b.a > 0 ? Math.abs(a - b.a) / b.a : null;
+    const whole = own && b.names.some((n) => nameBits(n.replace(/\(.*\)/, '')).every((y) => ws.some((w) => same(w, y)))), off = a > 0 && b.a > 0 ? Math.abs(a - b.a) / b.a : null;
     return (own ? 10 : 5) + (whole ? 3 : 0) + (off === null ? 0 : off < .011 ? 6 : off > .25 ? whole ? -2 : -14 : 0);
   };
   const billFor = (ws, list, a) => list.map((b) => [fits(b, ws, a), b]).filter((x) => x[0] > 0).sort((x, y) => y[0] - x[0])[0]?.[1] || null;
@@ -120,6 +120,7 @@ const Voice = (() => {
   const PAID = /(^|[^а-я])(уже\s+(все\s+)?(оплачен|оплатил|заплачен|заплатил|уплачен|уплатил|погашен|погасил)[а-я]*|(оплачен|уплачен)[оы]\s+(ранее|раньше)|^\s*(оплачен|уплачен)[оы]\s*:)/;
   // «Регулярные платежи, уже оплачены: связь 15 евро» also adds what is not on the list yet
   const LIST = /регулярн[а-я]*\s+плат[а-яё]+|ежемесячн[а-я]*\s+плат[а-яё]+|кажд[а-я]+\s+месяц/;
+  const NODATE = /без\s+(даты|числа|срока)/i;
   const settled = (text, ctx) => {
     const ops = [], rest = [], done = ctx.done || []; let skipped = false;
     for (const line of text.replace(/\.(?=\s|$)/g, '\n').split(/[!?;\n]+/)) {
@@ -130,14 +131,14 @@ const Voice = (() => {
       const got = [], free = ctx.bills.filter((b) => !ops.some((o) => o.r === b.id)), left = () => free.filter((b) => !got.some((g) => g.b === b));
       if (m && /(^|\s)все(\s|$|:)/.test(' ' + m[0] + ' ' + low(body)) && !/[а-я]{4}/.test(low(body).replace(/(^|\s)(все|регулярн[а-я]*|платеж[а-я]*)(?=\s|$|[.,])/g, ' '))) free.forEach((b) => got.push({ b }));
       else for (const raw of body.split(/,(?!\d)|\s(?:и|а также|еще|ещё|плюс)\s/i)) {
-        const note = raw.match(/\(([^)]*)\)/)?.[1]?.trim() || '', x = raw.replace(/\([^)]*\)/, ' ');
+        const note = raw.match(/\(([^)]*)\)/)?.[1]?.trim() || '', free = NODATE.test(raw), x = raw.replace(/\([^)]*\)/, ' ').replace(NODATE, ' ');
         const t = x.replace(/числ[оу]/gi, 'числа').replace(/кажд[а-я]+/gi, ' '), day = tokens(t, ctx.today).find((y) => y.t === 'd'), o = read('оплатил ' + t, { ...ctx, bills: [] }).ops[0];
         const ws = low(t).split(/[^a-zа-яіїєґ0-9]+/).filter((w) => long(w) && !/^\d/.test(w) && !curOf(w) && !/^(евро|доллар.*|гривн.*|гривен|карт.*|числа|для|это|еще|этот|месяц|январ.*|за)$/.test(w)); if (!ws.length) continue;
-        const a = o?.a ?? null, n = (o?.k === 'out' && o.n || ws[0][0].toUpperCase() + ws.join(' ').slice(1)) + (note ? ' (' + note + ')' : ''), b = billFor(ws, left(), a), old = !b && billFor(ws, done.filter((y) => !got.some((g) => g.old === y)), a);
+        const num = low(t).match(/(?:^|\s)(\d{1,2})(?:\s*-?\s*(?:го|ого|е|ое))?\s*числа/); const a = o?.a ?? null, n = (o?.k === 'out' && o.n || ws[0][0].toUpperCase() + ws.join(' ').slice(1)) + (note ? ' (' + note + ')' : ''), b = billFor(ws, left(), a), old = !b && billFor(ws, done.filter((y) => !got.some((g) => g.old === y)), a);
         if (o?.k === 'pay' && !b && !old) { skipped = true; continue; } // a credit is not a regular payment, its debt is changed by paying it off
         const whole = !b && !old && a > 0 && got.find((g) => { const y = g.b || g.old; return y && fits(y, ws) > 0 && Math.abs(y.a - g.a - a) < .05 * y.a; }); // one payment on the list covers both
         if (whole) { whole.a += a; continue; }
-        got.push({ b, n, a, c: o?.c, w: o?.k === 'out' ? o.w : null, guess: o?.guess, day: day ? +day.v.slice(8) : 1, bud: o?.b || '', old, note, cr: o?.k === 'pay' });
+        got.push({ b, n, a, c: o?.c, w: o?.k === 'out' ? o.w : null, guess: o?.guess, day: free ? 0 : num ? +num[1] : day ? +day.v.slice(8) : 1, dated: !!(free || num || day), bud: o?.b || '', old, note, cr: o?.k === 'pay' });
       }
       if (!got.length && skipped) continue;
       if (!got.length || !strong && a_sum(got) && !got.some((g) => g.b || g.old)) { rest.push(line.trim()); continue; }
@@ -148,8 +149,9 @@ const Voice = (() => {
         if (g.b && !paid) o.old = true; // it is on the list already, nothing to do
         const on = g.b || g.old; // what was said about it now: another amount, account or a note
         if (on && strong) {
-          const up = { ...(g.a > 0 && (Math.abs(g.a - on.a) > .004 || g.c !== on.c && on.c) ? { a: g.a, c: g.c } : {}), ...(g.w && !g.guess && on.w && g.w !== on.w ? { w: g.w } : {}), ...(g.note && !on.names.includes(g.n) ? { n: g.n } : {}) };
-          if (Object.keys(up).length) { o.up = up; o.r = on.id; if (up.a) { o.a = up.a; o.c = up.c; } }
+          const up = { ...(g.a > 0 && (Math.abs(g.a - on.a) > .004 || g.c !== on.c && on.c) ? { a: g.a, c: g.c } : {}), ...(g.w && !g.guess && on.w && g.w !== on.w ? { w: g.w } : {}), ...(g.dated && on.d !== undefined && g.day !== (on.d || 0) ? { d: g.day } : {}), ...(g.note && !on.names.includes(g.n) ? { n: g.n } : {}) };
+          if (g.old?.pre && !paid && /не\s*(оплачен|уплачен)/.test(head)) o.untick = true;
+          if (o.untick || Object.keys(up).length) { o.up = up; o.r = on.id; if (up.a) { o.a = up.a; o.c = up.c; } }
         }
         ops.push(o);
       }
@@ -158,7 +160,77 @@ const Voice = (() => {
   };
   const a_sum = (got) => got.some((g) => g.a > 0);
 
+  /* ---- orders: change, rename, delete, add ---- */
+  const KIND = [['r', /^(регулярн[а-я]*|ежемесячн[а-я]*|платеж[а-я]*|подписк[а-я]*)$/], ['w', /^(счет[а]?|карт[ауы]|кошел[а-я]+|сбережени[а-я]*)$/], ['k', /^(кредит[а]?|кредитк[ауи])$/], ['b', /^(бюджет[а]?|категори[а-я]*|лимит[а]?)$/], ['g', /^цел[ьи]$/], ['rm', /^напомин[а-я]*$/], ['wi', /^желани[а-я]*$/], ['tx', /^(запис[а-я]*|расход[а]?|трат[ауы]|покупк[ауи]|доход[а]?|операци[а-я]*|перевод[а]?)$/]];
+  const WORDS = /^(на|с|со|в|во|до|для|по|и|его|ее|мой|мою|мое|теперь|будет|стал[ао]?|сделай|поставь|дат[ауы]|число|числа|сумм[ауы]|сумма|названи[ея]|оплат[аы]?|процент[а-я]*|названием|под|это|уже|пожалуйста|месяц[а]?|нов[а-я]{2}|равн[а-я]*)$/;
+  const order = (line, ctx) => {
+    const l = low(line).trim(), T = ctx.things || [], out = [];
+    const m = l.match(/^(удали|удалить|убери|убрать|сотри|переименуй|назови|измени|изменить|поменяй|исправь|перенеси|поставь|обнови|установи|добавь|создай|заведи|новый|новая|новое|дат[аы]|лимит|бюджет|курс|основная валюта|откладыва[а-я]+|дни зарплаты|зарплата приходит)(?=\s|:|$)/), now = !m && (/\sтеперь\s/.test(l) || NODATE.test(l) && !LIST.test(l) && !PAID.test(l));
+    if (!m && !now) return null;
+    const v = m?.[1] || 'измени', body = line.trim().slice(m ? m[0].length : 0).replace(/^[\s:]+/, '');
+    const toks = (x) => tokens(x.replace(/числ[оу]/gi, 'числа'), ctx.today), sum = (x) => { const q = low(x).replace(/\d{1,2}(\s*-?\s*(го|ого|е|ое))?\s*числ[аоу]/g, ' '); return toks(q).filter((y) => y.t === 'a').at(-1) || null; }, dayOf = (x) => +(low(x).match(/(?:^|\s)(\d{1,2})(?:\s*-?\s*(?:го|ого|е|ое))?\s*числ[аоу]/)?.[1] || 0) || null;
+    const split = (x) => low(x).split(/[^a-zа-яіїєґ0-9]+/).filter(Boolean), typeOf = (x) => { for (const w of split(x).slice(0, 3)) { const k = KIND.find(([, re]) => re.test(w)); if (k) return k[0]; } return null; };
+    const core = (x) => split(x).filter((w) => long(w) && !/^\d/.test(w) && !curOf(w) && !WORDS.test(w) && !KIND.some(([, re]) => re.test(w)));
+    const seek = (x, type, soft) => {
+      let ws = core(x); if (!ws.length && type === 'w') ws = split(x).filter((w) => idea(w)); if (!ws.length) return type ? (T.filter((y) => y.t === type).length === 1 && type !== 'tx' ? T.find((y) => y.t === type) : null) : null;
+      let best = null, top = 0;
+      for (const y of T) {
+        if (type && y.t !== type) continue;
+        const ps = y.names.flatMap(nameBits), hit = ws.filter((w) => ps.some((p) => same(p, w))).length, like = ws.filter((w) => ps.some((p) => SAME.some((g) => g.test(w) && g.test(p)) || idea(w) && idea(w) === idea(p))).length;
+        const q = (hit * 10 + (hit ? 0 : like * 5)) / ws.length + (hit && ps.length <= hit ? 2 : 0) - (y.t === 'tx' && !type ? 1.5 : 0) + (y.t === 'r' ? .5 : 0);
+        if (q > top && (hit || like) && (soft || (hit || like) >= Math.ceil(ws.length / 2))) { top = q; best = y; }
+      }
+      return best;
+    };
+    const nice = (x) => { x = x.replace(/[€$₴]/g, ' ').replace(/\d+(?:[.,]\d+)?\s*(евро|гривен|гривны|гривна|грн|доллар[а-я]*|бакс[а-я]*|eur|usd|uah)(?=\s|$|[,)])/gi, ' ').replace(/\d{1,2}(\s*-?\s*(го|ого|е|ое))?\s*числ[аоу]/gi, ' ').replace(/(^|\s)(кажд[а-я]+|на сумму|в гривнах|в долларах|в евро)(?=\s|$)/gi, ' ').replace(/(^|\s)\d+(?:[.,]\d+)?(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(на|под названием|с названием|про)\s+/i, '').replace(/\s+(на|с|в|до)$/i, ''); return x ? x[0].toUpperCase() + x.slice(1, 60) : ''; };
+    const push = (o) => out.push({ k: 'edit', say: line.trim(), d: ctx.today, ...o }), miss = (x) => out.push({ k: 'edit', act: 'none', n: x.trim(), d: ctx.today });
+    const numbers = (x) => (x.match(/\d+(?:[.,]\d+)?/g) || []).map((y) => +y.replace(',', '.'));
+
+    if (/^(удали|удалить|убери|убрать|сотри)$/.test(v)) {
+      if (/^(мой\s+)?лимит(\s+на\s+месяц)?$/.test(low(body))) { push({ act: 'set', t: 'cfg', n: 'Лимит на месяц', patch: { lv: 0 } }); return out; }
+      if (/последн/.test(low(body))) { const t = T.filter((y) => y.t === 'tx').sort((a, b) => b.at - a.at)[0]; t ? push({ act: 'del', t: 'tx', id: t.id, n: t.names[0] }) : miss(body); return out; }
+      const type = typeOf(body); for (const x of body.split(/,|\s(?:и)\s/)) { const y = seek(x, type); y ? push({ act: 'del', t: y.t, id: y.id, n: y.names[0] }) : miss(x); }
+      return out;
+    }
+    if (/^(переименуй|назови)$/.test(v)) {
+      const q = body.match(/^(.+?)\s+(?:в|на|как)\s+(.+)$/i), y = q && seek(q[1], typeOf(q[1])); y ? push({ act: 'set', t: y.t, id: y.id, n: y.names[0], patch: { n: q[2].trim().slice(0, 60) } }) : miss(body); return out;
+    }
+    const all = low(line);
+    if (v === 'курс' || /^(измени|поставь|обнови|установи)$/.test(v) && /^курс/.test(low(body))) {
+      const c = /доллар|\$/.test(all) ? 'USD' : 'UAH', q = numbers(all).filter((y) => y > 0 && y !== 1); q.length ? push({ act: 'set', t: 'cfg', n: c === 'USD' ? 'Долларов за 1 евро' : 'Гривен за 1 евро', patch: { rt: { [c]: q[0] } } }) : miss(line); return out;
+    }
+    if (/основн[а-я]+ валют/.test(all)) { const c = split(all).map((w) => curOf(w) || (/^(гривн|доллар|евро)/.test(w) ? idea(w) : null)).find(Boolean); c ? push({ act: 'set', t: 'cfg', n: 'Основная валюта', patch: { mc: c } }) : miss(line); return out; }
+    if (/откладыва/.test(all) && numbers(all).length) { push({ act: 'set', t: 'cfg', n: 'Откладывать с дохода, %', patch: { sf: Math.min(100, numbers(all)[0]) } }); return out; }
+    if (/дни зарплаты|зарплата приходит/.test(all)) { const q = numbers(all).filter((y) => y >= 1 && y <= 31 && y % 1 === 0); q.length ? push({ act: 'set', t: 'cfg', n: 'Дни зарплаты', patch: { pd: q } }) : miss(line); return out; }
+    if (/(^|\s)(лимит|бюджет)/.test(all) && /(на|в)\s+(кажд[а-я]+\s+)?месяц/.test(all) && !core(all.replace(/лимит|бюджет|каждый/g, ' ')).filter((w) => w !== v).length) { const a = sum(body); a ? push({ act: 'set', t: 'cfg', n: 'Лимит на месяц', patch: { lv: a.v }, c: a.c }) : miss(line); return out; }
+    if (/^(добавь|создай|заведи|новый|новая|новое)$/.test(v)) {
+      const type = typeOf(body); if (!type || type === 'tx' || type === 'r') return null;
+      let rest = body; for (let i = 0; i < 2; i++) { const w = rest.match(/^[^\s:]+[\s:]*/)?.[0] || ''; if (KIND.some(([, re]) => re.test(low(w).replace(/[\s:]+$/, ''))) || /^(нов[а-я]{2}|накопительн[а-я]+)[\s:]*$/i.test(w)) rest = rest.slice(w.length); }
+      const a = sum(rest), n = nice(rest), c = a?.c || split(rest).map((w) => /^(гривн|грн|доллар|евро)/.test(w) ? idea(w) : null).find(Boolean) || (type === 'k' ? 'UAH' : 'EUR');
+      if (!n || (type === 'g' || type === 'wi') && !a) { miss(line); return out; }
+      push({ act: 'add', t: type, n, c, patch: type === 'w' ? { s: a?.v || 0, c, sv: /сбережен|накопит/.test(low(body)) ? 1 : 0 } : type === 'k' ? { t: a?.v || 0, c } : type === 'b' ? { l: a?.v || 0 } : type === 'g' ? { t: a.v, c } : type === 'wi' ? { a: a.v } : { d: dayOf(rest) || 1 } }); return out;
+    }
+    // change: «O2 теперь 40 евро», «перенеси O2 на 15 число», «даты: Home 1 числа, Strom 3 числа», «бюджет на еду 200 евро»
+    const type = v === 'бюджет' || v === 'лимит' ? 'b' : /^дат/.test(v) ? 'r' : typeOf(body);
+    for (const x of body.replace(/^(регулярн[а-я]*\s+)?(оплат[а-я]*|платеж[а-я]*|платёж[а-я]*)\s*:/i, '').split(/,(?!\d)|;/)) {
+      if (!x.trim()) continue;
+      const day = NODATE.test(x) ? 0 : dayOf(x), a = sum(x), way = low(x).match(/\s(?:с|со|из)\s+(.+?)(?=\s\d|$)/), last = /последн/.test(low(x)), w = way && ctx.pickAcc(way[1]);
+      const name = x.replace(way && w ? way[0].trim() : '\u0000', ' ').replace(NODATE, ' '), y = last ? T.filter((q) => q.t === 'tx').sort((p, q) => q.at - p.at)[0] : seek(name, type);
+      if (!y) { if (type === 'b' && a && core(name).length) { push({ act: 'add', t: 'b', n: nice(name), patch: { l: a.v } }); continue; } miss(x); continue; }
+      const patch = {}; if (a && y.t !== 'rm') patch.a = a.v; if (day !== null && (y.t === 'r' || y.t === 'rm' && day)) patch.d = day; if (w && (y.t === 'r' || y.t === 'tx')) patch.w = w; if (y.t === 'tx') { const q = toks(x).find((z) => z.t === 'd'); if (q) patch.date = q.v; }
+      Object.keys(patch).length ? push({ act: 'set', t: y.t, id: y.id, n: y.names[0], patch, c: a?.c || null }) : miss(x);
+    }
+    return out.length ? out : null;
+  };
+
   const parse = (text, ctx) => {
+    const edits = [], stay = [];
+    const accs = [...ctx.wallets, ...ctx.savings, ...ctx.credits]; ctx = { ...ctx, pickAcc: (x) => { const o = read('оплатил хлеб 1 с ' + x, { ...ctx, bills: [] }).ops[0]; return o && !o.guess && accs.some((a) => a.id === o.w) ? o.w : null; } };
+    for (const line of text.replace(/\.(?=\s|$)/g, '\n').split(/[!?;\n]+/)) { if (!line.trim()) continue; const e = order(line, ctx); if (e) edits.push(...e); else stay.push(line.trim()); }
+    const r = records(stay.join('. '), ctx), none = edits.filter((e) => e.act === 'none').map((e) => e.n);
+    return { ops: [...r.ops, ...edits.filter((e) => e.act !== 'none')], rest: [...r.rest, ...none] };
+  };
+  const records = (text, ctx) => {
     const before = settled(text, ctx), r = read(before.rest, { ...ctx, bills: ctx.bills.filter((b) => !before.ops.some((o) => o.r === b.id)) });
     return { ops: [...r.ops, ...before.ops], rest: r.rest };
   };
@@ -198,6 +270,8 @@ const Voice = (() => {
       cur.push(x);
     });
     flush('');
+    // Paid once this month already: the next payment for the same thing still belongs to it
+    const done = (ws) => { const b = ws.length ? billFor(ws, (ctx.done || []).filter((y) => y.names.some((n) => nameBits(n.replace(/\(.*\)/, '')).every((p) => ws.some((w) => same(w, p)))))) : null; return b && !b.cr ? b : null; };
     const bill = (s) => s.map((x) => x.t === 'w' && x.w.length > 2 && !idea(x.w) && !verb(x) && ctx.bills.find((b) => b.names.some((n) => low(n).split(/[^a-zа-яіїєґ0-9]+/).some((y) => y.length > 2 && same(y, x.w))))).find(Boolean);
     const out = [];
     for (let i = 0; i < parts.length; i++) {
@@ -292,7 +366,7 @@ const Voice = (() => {
       }
       // a purchase
       op.k = 'out';
-      const src = role.from || role.via || role.it || role.by || role.to || null, b = bill(S) || (/оплат|заплат|платил/.test(verbs) && what.length ? billFor(what.map((x) => x.w), ctx.bills) : null);
+      const src = role.from || role.via || role.it || role.by || role.to || null, b = bill(S) || (/оплат|заплат|платил/.test(verbs) && what.length ? billFor(what.map((x) => x.w), ctx.bills) : null) || done(what.map((x) => x.w));
       if (b) { op.r = b.id; if (op.a === null) { op.a = b.a; op.c = b.c; } if (b.cr) { op.k = 'pay'; op.cr = b.cr; } }
       if (src) op.w = src.id; else if (b && !vague) op.w = b.w; else { const m = ctx.wallets.length + ctx.credits.length; const c = op.c || ctx.main, u = usual(c, ctx.lastOut), l = ctx.credits.find((x) => x.id === ctx.lastOut && x.c === c); op.w = (l || u)?.id || null; op.guess = m > 1; }
       op.c ||= src ? src.c : ctx.main;
