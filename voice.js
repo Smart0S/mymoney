@@ -165,7 +165,7 @@ const Voice = (() => {
   const WORDS = /^(на|с|со|в|во|до|для|по|и|его|ее|мой|мою|мое|теперь|будет|стал[ао]?|сделай|поставь|дат[ауы]|число|числа|сумм[ауы]|сумма|названи[ея]|оплат[аы]?|процент[а-я]*|названием|под|это|уже|пожалуйста|месяц[а]?|нов[а-я]{2}|равн[а-я]*)$/;
   const order = (line, ctx) => {
     const l = low(line).trim(), T = ctx.things || [], out = [];
-    const m = l.match(/^(удали|удалить|убери|убрать|сотри|переименуй|назови|измени|изменить|поменяй|исправь|перенеси|поставь|обнови|установи|добавь|создай|заведи|новый|новая|новое|дат[аы]|лимит|бюджет|курс|основная валюта|откладыва[а-я]+|дни зарплаты|зарплата приходит)(?=\s|:|$)/), now = !m && (/\sтеперь\s/.test(l) || NODATE.test(l) && !LIST.test(l) && !PAID.test(l));
+    const m = l.match(/^(удали|удалить|убери|убрать|сотри|переименуй|назови|измени|изменить|поменяй|исправь|перенеси|поставь|обнови|установи|добавь|создай|заведи|новый|новая|новое|дат[аы]|лимит|бюджет|курс|основная валюта|откладыва[а-я]+|дни зарплаты|зарплата приходит|цена)(?=\s|:|$)/), now = !m && (/\sтеперь\s/.test(l) || NODATE.test(l) && !LIST.test(l) && !PAID.test(l));
     if (!m && !now) return null;
     const v = m?.[1] || 'измени', body = line.trim().slice(m ? m[0].length : 0).replace(/^[\s:]+/, '');
     const toks = (x) => tokens(x.replace(/числ[оу]/gi, 'числа'), ctx.today), sum = (x) => { const q = low(x).replace(/\d{1,2}(\s*-?\s*(го|ого|е|ое))?\s*числ[аоу]/g, ' '); return toks(q).filter((y) => y.t === 'a').at(-1) || null; }, dayOf = (x) => +(low(x).match(/(?:^|\s)(\d{1,2})(?:\s*-?\s*(?:го|ого|е|ое))?\s*числ[аоу]/)?.[1] || 0) || null;
@@ -199,6 +199,7 @@ const Voice = (() => {
     if (v === 'курс' || /^(измени|поставь|обнови|установи)$/.test(v) && /^курс/.test(low(body))) {
       const c = /доллар|\$/.test(all) ? 'USD' : 'UAH', q = numbers(all).filter((y) => y > 0 && y !== 1); q.length ? push({ act: 'set', t: 'cfg', n: c === 'USD' ? 'Долларов за 1 евро' : 'Гривен за 1 евро', patch: { rt: { [c]: q[0] } } }) : miss(line); return out;
     }
+    if (v === 'цена') { const k = /сигарет|кур/.test(all) ? 'cig' : /алкогол|бокал|виски|вин[оа]|пив|напит/.test(all) ? 'beer' : null, q = sum(body); if (k && q) { push({ act: 'set', t: 'cfg', n: k === 'cig' ? 'Сигарета' : 'Бокал', patch: { hp: { [k]: q.v } } }); return out; } }
     if (/основн[а-я]+ валют/.test(all)) { const c = split(all).map((w) => curOf(w) || (/^(гривн|доллар|евро)/.test(w) ? idea(w) : null)).find(Boolean); c ? push({ act: 'set', t: 'cfg', n: 'Основная валюта', patch: { mc: c } }) : miss(line); return out; }
     if (/откладыва/.test(all) && numbers(all).length) { push({ act: 'set', t: 'cfg', n: 'Откладывать с дохода, %', patch: { sf: Math.min(100, numbers(all)[0]) } }); return out; }
     if (/дни зарплаты|зарплата приходит/.test(all)) { const q = numbers(all).filter((y) => y >= 1 && y <= 31 && y % 1 === 0); q.length ? push({ act: 'set', t: 'cfg', n: 'Дни зарплаты', patch: { pd: q } }) : miss(line); return out; }
