@@ -397,11 +397,10 @@ V.today = () => {
 };
 V.overview = () => {
   const { t, m, prev, late, soon, rem, ripe, old, sum } = todo(), o = outlook(), hold = spare(), run = streak().now;
-  const owe = items(C.k).reduce((s, k) => s + eur(Math.max(0, owed(k)), k.c), 0);
   const num = (l, v, usd) => `<button class="card" style="display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start" data-a="balances" data-v="${usd ? 'save' : 'own'}"><span class="mute" style="display:flex;justify-content:space-between"><span>${l}</span><span class="link" style="min-height:0" aria-hidden="true">›</span></span><span style="display:block;margin-top:4px;font-size:24px;line-height:30px;font-weight:500">${money(Math.round(v))}</span>${usd ? `<span class="mute" style="display:block">≈ ${money(Math.round(conv(v, 'EUR', 'USD')), 'USD')}</span>` : ''}</button>`;
   return `<header class="top">${back()}</header>
   <section><h1 class="mute" style="font-weight:400">All your money</h1><div class="big">${money(Math.round(o.free + o.saved))}</div></section>
-  <section class="two">${num('Without savings', o.free)}${num('In savings', o.saved, true)}${owe >= 1 ? `<p class="mute" style="grid-column:1/-1">${o.free >= owe ? `<span>${money(Math.round(o.free - owe))} would be left if you paid off all credit</span>` : `<span>If all this money went to credit, you would still owe ${money(Math.round(owe - o.free))}</span>`}</p>` : ''}</section>
+  <section class="two">${num('Without savings', o.free)}${num('In savings', o.saved, true)}</section>
   ${tip() ? `<section class="card" style="background:var(--hot);color:#1c0d05;font-weight:500">${esc(tip())}</section>` : ''}
   <nav class="panel" style="padding-block:4px">${rem.map((x) => `<div class="row"><span>${esc(x.n)}</span><button class="tick" role="checkbox" aria-checked="false" aria-label="Tick ${esc(x.n)}" data-a="did" data-v="${x.id}"><i></i></button></div>`).join('')}
   ${ripe.map((w) => `<button class="row" data-a="decide" data-v="${w.id}"><span>Still need ${esc(w.n)}?</span><span class="link">Decide</span></button>`).join('')}
