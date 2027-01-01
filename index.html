@@ -714,7 +714,7 @@ let said = '';
 const allNames = (x) => [x.n, ru(x.n), x.pl || '', ru(x.pl || '')].filter(Boolean);
 // Everything the assistant can change, rename or delete by name
 const things = () => [...['r', 'w', 'k', 'b', 'g', 'rm', 'wi'].flatMap((t) => items(C[t]).map((x) => ({ t, id: x.id, names: allNames(x) }))), ...TX.filter((x) => !x.pre).slice(0, 200).map((x) => ({ t: 'tx', id: x.m + '/' + x.id, names: [txName(x), ru(txName(x))], at: x.at }))];
-const SORT = { r: 'регулярный платёж', w: 'счёт', k: 'кредит', b: 'бюджет', g: 'цель', rm: 'напоминание', wi: 'желание', tx: 'запись', cfg: 'настройка' };
+const SORT = { r: 'регулярный платёж', w: 'счёт', k: 'кредит', b: 'бюджет', g: 'цель', rm: 'напоминание', wi: 'желание', tx: 'запись', cfg: 'настройка', hb: 'привычка' };
 const thing = (o) => o.t === 'tx' ? TX.find((x) => x.m + '/' + x.id === o.id) : o.t === 'cfg' ? C : C[o.t]?.[o.id];
 // The change as it will be stored
 const editPatch = (o) => {
@@ -735,6 +735,7 @@ const txPatch = (o) => {
 const writeEdit = (o) => {
   const x = o.act === 'add' ? null : thing(o); if (o.act !== 'add' && !x) return;
   if (o.act === 'del') { if (o.t === 'tx') dropTx(x); else cfg({ [o.t]: { [o.id]: { x: 1 } } }); return; }
+  if (o.t === 'hb') { const d = o.patch.date; write('m-' + mk(d), { hb: { [newId()]: { h: o.h, d, t: d === today() ? clock() : '12:00', p: o.patch.a || 0, at: Date.now() } } }); return; }
   if (o.act === 'add') { const t = today(), m = mk(t), p = o.patch; cfg({ [o.t]: { [newId()]: { n: o.n, ...p, ...(o.t === 'rm' ? { f: billDate(p, m) < t ? addM(m, 1) : m } : o.t === 'wi' ? { d: t } : o.t === 'g' ? { src: '' } : o.t === 'w' ? { pl: p.sv ? 'Other' : '' } : {}), o: order(C[o.t]) } } }); return; }
   if (o.t === 'tx') { const { m, id, ...old } = x, n = { ...old, ...txPatch(o) }; putTx(id, n, x); return; }
   if (o.t === 'cfg') { cfg(editPatch(o)); return; }
@@ -747,7 +748,7 @@ const editLine = (o) => {
   else if (o.act === 'set' && x) {
     const c = o.t === 'tx' ? x.ic || srcCur(x.w) : o.t === 'b' || o.t === 'wi' ? 'EUR' : x.c || 'EUR', was = o.t === 'tx' ? x.ia ?? x.a : o.t === 'b' ? x.l || 0 : o.t === 'w' ? bal({ id: o.id, ...x }) : o.t === 'k' ? owed({ id: o.id, ...x }) : o.t === 'g' ? x.t : x.a;
     if (p.n) put('Название', x.n || '', p.n); if (p.a > 0) put(o.t === 'w' ? 'Остаток' : o.t === 'k' ? 'Долг' : 'Сумма', money(was, c), money(p.a, o.c || c)); if (p.d !== undefined) put('Число месяца', x.d ? String(x.d) : 'без даты', p.d ? String(p.d) : 'без даты'); if (p.date) put('Дата', dName(x.d), dName(p.date)); if (p.w) put('Счёт', srcName(x.w), srcName(p.w));
-  } else if (o.act === 'add') { const a = p.s ?? p.t ?? p.l ?? p.a; if (a !== undefined) put(o.t === 'w' ? 'Остаток' : o.t === 'k' ? 'Долг' : 'Сумма', null, a ? money(a, p.c || 'EUR') : o.t === 'b' ? 'без лимита' : money(0, p.c || 'EUR')); if (p.d) put('Число месяца', null, String(p.d)); }
+  } else if (o.t === 'hb') { put('Последний раз', null, p.date === today() ? 'сегодня' : dName(p.date)); if (p.a) put('Сумма', null, money(p.a)); } else if (o.act === 'add') { const a = p.s ?? p.t ?? p.l ?? p.a; if (a !== undefined) put(o.t === 'w' ? 'Остаток' : o.t === 'k' ? 'Долг' : 'Сумма', null, a ? money(a, p.c || 'EUR') : o.t === 'b' ? 'без лимита' : money(0, p.c || 'EUR')); if (p.d) put('Число месяца', null, String(p.d)); }
   return `<b style="display:block;font-size:18px">${esc(o.n)}</b><p class="${o.act === 'del' ? 'hot' : 'link'}" style="display:block;min-height:0;font-size:15px">${{ del: 'Удалю', set: 'Изменю', add: 'Добавлю' }[o.act]}: ${SORT[o.t]}</p>${rows.join('')}`;
 };
 const hear = (text) => {
