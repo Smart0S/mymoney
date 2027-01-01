@@ -197,6 +197,8 @@ const Voice = (() => {
     const push = (o) => out.push({ k: 'edit', say: line.trim(), d: ctx.today, ...o }), miss = (x) => out.push({ k: 'edit', act: 'none', n: x.trim(), d: ctx.today });
     const numbers = (x) => (x.match(/\d+(?:[.,]\d+)?/g) || []).map((y) => +y.replace(',', '.'));
 
+    if (/знач[а-я]+\s+валют/.test(l)) { push({ act: 'set', t: 'cfg', n: 'Главный экран', patch: { hs: /^(удали|удалить|убери|убрать|сотри)$/.test(v) ? 1 : null } }); return out; }
+    if (/главн[а-я]+\s+экран/.test(l)) { const c = split(l).map((w) => /^(гривн|грн|доллар|евро)/.test(w) ? idea(w) : null).find(Boolean); if (c) { push({ act: 'set', t: 'cfg', n: 'Главный экран', patch: { hc: c } }); return out; } }
     if (/^(удали|удалить|убери|убрать|сотри)$/.test(v)) {
       if (/^(мой\s+)?лимит(\s+на\s+месяц)?$/.test(low(body))) { push({ act: 'set', t: 'cfg', n: 'Лимит на месяц', patch: { lv: 0 } }); return out; }
       if (/последн/.test(low(body))) { const t = T.filter((y) => y.t === 'tx').sort((a, b) => b.at - a.at)[0]; t ? push({ act: 'del', t: 'tx', id: t.id, n: t.names[0] }) : miss(body); return out; }
